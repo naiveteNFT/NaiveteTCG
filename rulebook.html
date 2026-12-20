@@ -1,0 +1,194 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NAÏVETÉ Official Rulebook v2.1</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#101924;color:#f5f0e5;font:16px/1.65 system-ui,sans-serif}header{background:linear-gradient(110deg,#1b414b,#46243e);padding:20px 24px;border-bottom:3px solid #ffe378}header a{color:#ffe378;font-weight:800;text-decoration:none}main{max-width:900px;margin:auto;padding:28px 24px 60px}h1{font:950 clamp(30px,6vw,56px)/1.1 Impact,"Arial Black",sans-serif;letter-spacing:.3px;margin:0;color:#fff7e5}h2{font-size:27px;color:#ffe378;border-bottom:1px solid #405765;padding-bottom:6px;margin-top:36px}h3{color:#76eef1;margin-top:25px}strong{color:#fff7e5}em{color:#f5a8ca}nav{display:grid;gap:6px;padding:16px;border:1px solid #425767;border-radius:10px;background:#192b39;margin:25px 0}nav a{font-size:14px;color:#a7edf0}table{border-collapse:collapse;width:100%;margin:16px 0;background:#182736;font-size:14px}th,td{padding:9px 12px;border:1px solid #405665;text-align:left}th{color:#101924;background:#a9e9ea}tr:nth-child(even){background:#203241}li{margin:5px 0}a{color:#66e6ed}@media(max-width:550px){main{padding:17px 13px}h2{font-size:21px}th,td{padding:7px 6px;font-size:12px}}@media print{body{background:white;color:#111}header,nav{display:none}h1,h2,h3,strong,em{color:#111}table,tr:nth-child(even){background:white}th{background:#ddd;color:#111}main{max-width:none;padding:0}}</style></head><body><header><a href="./index.html">← Return to arena</a></header><main><h1 id="na-vet-base-instincts">NAÏVETÉ: BASE INSTINCTS</h1>
+<h2 id="official-game-rulebook-version-2-1-digital-arena-edition">Official Game Rulebook — Version 2.1, Digital Arena Edition</h2>
+<p><em>A vibrant expression of digital imperfection.</em></p>
+<p><strong>Imperfection is our protocol.</strong></p>
+<p>This edition reconciles the supplied Official Game Rulebook v2.0 with the Card Connection Map (Pink/P2 default orientation) and the v2.7.4 browser game. The digital arena uses the v2.7.3 repaired connection engine. The design of the original cards and standard match is retained.</p>
+<nav aria-label="Contents"><strong>Contents</strong><a href="#1-game-overview">1. Game overview</a><a href="#2-game-components">2. Game components</a><a href="#3-complete-card-distribution">3. Complete card distribution</a><a href="#4-game-setup">4. Game setup</a><a href="#5-card-orientation-and-connector-mechanics">5. Card orientation and connector mechanics</a><a href="#6-active-hand-selection-and-upgrades">6. Active Hand selection and upgrades</a><a href="#7-turn-structure">7. Turn structure</a><a href="#8-deck-connection-and-bonus-draws">8. Deck connection and bonus draws</a><a href="#9-rock-paper-scissors-trump-mechanic">9. Rock-Paper-Scissors trump mechanic</a><a href="#10-tire-break-activation-precedence">10. Tire Break — activation precedence</a><a href="#11-special-moves">11. Special moves</a><a href="#12-capturing-a-prize-and-round-reset">12. Capturing a Prize and round reset</a><a href="#13-victory-conditions">13. Victory conditions</a><a href="#14-digital-arena-controls">14. Digital arena controls</a><a href="#15-quick-reference">15. Quick reference</a></nav><h2 id="1-game-overview">1. Game overview</h2>
+<p>Naïveté: Base Instincts is a two-player tactical card game of spatial strategy, connection building and competitive disruption. Players extend their Avatars&#x27; limbs across a shared playing field, construct qualified pathways toward the communal Game Deck or opposing Avatar, and use Rock-Paper-Scissors and the Tire Break mechanic to contest positions.</p>
+<p><strong>Objective:</strong> Connect a continuous allied limb pathway to a qualifying horizontal Hand that overlaps the opposing Avatar. Capture a Prize. The first player to capture two Prizes wins.</p>
+<table><thead><tr><th>Specification</th><th>Standard game</th></tr></thead><tbody>
+<tr><td>Players</td><td>2</td></tr>
+<tr><td>Physical card set</td><td>54 cards</td></tr>
+<tr><td>Communal playable deck</td><td>48 cards</td></tr>
+<tr><td>Avatars</td><td>2</td></tr>
+<tr><td>Prize cards / markers</td><td>4 (2 per player)</td></tr>
+<tr><td>Starting grid</td><td>1 × 3</td></tr>
+<tr><td>Victory</td><td>First to 2 Prizes (best of three rounds)</td></tr>
+</tbody></table>
+<p>In the browser, the two Avatars and four Prize markers are represented by fixed Avatar tiles and captured-Prize icons/counters. They never enter the 48-card draw deck.</p>
+<h2 id="2-game-components">2. Game components</h2>
+<h3 id="avatar-cards">Avatar cards</h3>
+<p>Each player&#x27;s Avatar is the origin of their own connected pipeline. Pink is Player 2, using the default 0° orientation. Cyan is Player 1, inverted 180° relative to Pink. Both Avatars remain in place for the entire match.</p>
+<h3 id="prize-cards">Prize cards</h3>
+<p>In tabletop play, each player has two Prize cards stacked behind their Avatar. Each successful capture removes one Prize from the opponent&#x27;s stack. In the digital arena, the same progress is represented by two Prize markers and a score counter for each player. Captured Prizes remain between rounds.</p>
+<h3 id="limb-cards">Limb cards</h3>
+<p>Horizontal Arms and Vertical Arms extend straight lanes. Left and Right Elbows redirect a connection through a right-angle bend and may turn 180° when not directly linked to their owner&#x27;s Avatar.</p>
+<h3 id="hand-and-specialty-hand-cards">Hand and Specialty Hand cards</h3>
+<p>Rock, Paper, Scissors and Boxing Glove cards are terminal Hand cards. They establish an active Hand at the end of a limb pipeline, contest an existing position, or score on the opponent Avatar if their profile qualifies. A Hand does not carry a pathway through to another card.</p>
+<h2 id="3-complete-card-distribution">3. Complete card distribution</h2>
+<table><thead><tr><th>Limb card</th><th>Quantity</th></tr></thead><tbody>
+<tr><td>Horizontal Arm</td><td>2</td></tr>
+<tr><td>Vertical Arm</td><td>6</td></tr>
+<tr><td>Right Elbow</td><td>7</td></tr>
+<tr><td>Left Elbow</td><td>7</td></tr>
+<tr><td>Subtotal</td><td>22</td></tr>
+</tbody></table>
+<table><thead><tr><th>Standard Hand card</th><th>Quantity</th></tr></thead><tbody>
+<tr><td>Vertical Scissors</td><td>3</td></tr>
+<tr><td>Vertical Paper</td><td>2</td></tr>
+<tr><td>Vertical Rock</td><td>2</td></tr>
+<tr><td>Left Hand Paper</td><td>2</td></tr>
+<tr><td>Right Hand Paper</td><td>2</td></tr>
+<tr><td>Left Hand Rock</td><td>2</td></tr>
+<tr><td>Right Hand Rock</td><td>2</td></tr>
+<tr><td>Left Hand Scissors</td><td>2</td></tr>
+<tr><td>Right Hand Scissors</td><td>3</td></tr>
+<tr><td>Subtotal</td><td>20</td></tr>
+</tbody></table>
+<table><thead><tr><th>Specialty Hand card</th><th>Quantity</th></tr></thead><tbody>
+<tr><td>Vertical Boxing Glove</td><td>2</td></tr>
+<tr><td>Left Boxing Glove</td><td>2</td></tr>
+<tr><td>Right Boxing Glove</td><td>2</td></tr>
+<tr><td>Subtotal</td><td>6</td></tr>
+</tbody></table>
+<p>The communal deck contains 22 Limbs, 20 standard Hands and six Specialty Hands: 48 cards in total. The physical set also contains two Avatar cards and four Prize cards, bringing the total to 54.</p>
+<h2 id="4-game-setup">4. Game setup</h2>
+<ol>
+<li>Shuffle the communal 48-card deck.</li>
+<li>Place Player 1 (Cyan) at (0, −1), the deck at (0, 0), and Player 2 (Pink) at (0, +1).</li>
+<li>Keep the directly rearward tile of each Avatar reserved for the Prize stack. Neither the deck nor an Avatar&#x27;s own tile can be covered by ordinary placements.</li>
+<li>Deal five cards to each player. All other playable cards remain in the communal deck.</li>
+<li>Cyan starts the standard browser match and receives one standard opening draw, bringing Cyan to six cards and Pink to five.</li>
+</ol>
+<p>The opening field is one column by three rows. It grows orthogonally as players place cards. Tabletop players may mutually agree on the first player. The present browser build consistently starts with Cyan. Playtest settings allow a starting hand of 3, 5 or 7 cards and a standard draw of 0, 1 or 2; the defaults are the official standard.</p>
+<h2 id="5-card-orientation-and-connector-mechanics">5. Card orientation and connector mechanics</h2>
+<h3 id="5-1-vertical-orientation">5.1 Vertical orientation</h3>
+<p>All cards occupy vertical, portrait-shaped cells. Never rotate a card 90°. Only Left/Right Elbows and horizontal Rock, Paper, Scissors or Boxing Glove cards have a manual 180° rotation in the browser. Straight limbs and vertical Hand cards are fixed.</p>
+<h3 id="5-2-character-relative-direction">5.2 Character-relative direction</h3>
+<p>The Card Connection Map uses Pink (P2) as its default reference. Cyan mirrors its orientation by 180°. Left and Right card names are character-relative rather than universally screen-left or screen-right.</p>
+<table><thead><tr><th>Pink default profile</th><th>Connection edges</th></tr></thead><tbody>
+<tr><td>Horizontal Arm</td><td>East and west</td></tr>
+<tr><td>Vertical Arm</td><td>North and south</td></tr>
+<tr><td>Left Elbow</td><td>North and east</td></tr>
+<tr><td>Right Elbow</td><td>North and west</td></tr>
+<tr><td>Left horizontal Hand</td><td>East-facing input</td></tr>
+<tr><td>Right horizontal Hand</td><td>West-facing input</td></tr>
+<tr><td>Vertical Hand</td><td>Fixed north/south lane; terminal</td></tr>
+</tbody></table>
+<p>A manual 180° rotation moves a rotatable card&#x27;s edges to their opposite directions. The vertical terminal profile recognizes the north/south lane; it never functions as a pass-through limb.</p>
+<h3 id="5-3-direct-avatar-links">5.3 Direct Avatar links</h3>
+<p>A card placed directly beside its own Avatar must use that player&#x27;s default orientation. On Pink&#x27;s screen-east side, the qualifying initial options are Right Hand, Right Elbow, or Horizontal Arm. On screen-west, they are Left Hand, Left Elbow, or Horizontal Arm. Cyan uses the inverted character-relative arrangement.</p>
+<p>The abstract map also identifies vertical profiles, but the standard starting layout has the communal deck immediately forward and a reserved Prize space immediately behind each Avatar. Those occupied/reserved tiles cannot be used as ordinary direct placements.</p>
+<h3 id="5-4-qualified-pipeline-extensions">5.4 Qualified pipeline extensions</h3>
+<p>Every placement must have a matching orthogonal edge from an accessible allied Limb or Avatar, and that parent must be part of a continuous allied path back to the player&#x27;s Avatar. Matching edges alone are not sufficient; the card profiles must qualify.</p>
+<table><thead><tr><th>Parent</th><th>Qualifying continuation, provided edges align</th></tr></thead><tbody>
+<tr><td>Avatar</td><td>Eligible default-oriented direct card</td></tr>
+<tr><td>Horizontal Arm</td><td>Horizontal Arm, elbow, or matching horizontal Hand</td></tr>
+<tr><td>Vertical Arm</td><td>Vertical Arm, elbow, or vertical Hand</td></tr>
+<tr><td>Elbow</td><td>Another aligned elbow, or a vertical Limb/Hand along its vertical lane</td></tr>
+<tr><td>Rotated Elbow</td><td>The elbow options plus an aligned rotated horizontal Hand on its lateral lane</td></tr>
+<tr><td>Any Hand</td><td>None; Hands are terminal</td></tr>
+</tbody></table>
+<p>A horizontal Hand that is not rotated cannot receive directly from an elbow. A rotated horizontal Hand can receive from a matching rotated elbow or a qualified horizontal limb. Vertical Hands cannot feed sideways Hands. Diagonal adjacency is never a connection.</p>
+<p>For example, a Pink route can begin with Right Elbow on the east side, continue north through Vertical Arm, turn toward Cyan with a rotated Left Elbow, and finish by overlapping Cyan with a correctly rotated Right Hand. The mirror works for Cyan. Card orientation and edge alignment must still qualify at every placement.</p>
+<h2 id="6-active-hand-selection-and-upgrades">6. Active Hand selection and upgrades</h2>
+<p>An active Hand is a terminal position on a player&#x27;s connected pipeline. The player may replace an allied Limb or allied Hand with a legal connected card. The incoming card becomes the active card in that cell; the displaced card enters the communal discard pile. The former card cannot continue supplying its connectors.</p>
+<p>An allied Hand can be upgraded to another Hand or replaced by a Limb to extend the pipeline, provided the new card has an independent qualifying connection. Players may maintain multiple live terminal positions if their pipelines allow them.</p>
+<p>A disconnected Hand is not a valid attacker. A Hand does not extend a connection to another tile merely because its illustration or profile appears to touch the next tile.</p>
+<h2 id="7-turn-structure">7. Turn structure</h2>
+<p>After the opening deal, players alternate turns. Under standard settings, the active player draws one card at the beginning of their turn, plus one if they have a qualifying live deck link. The round winner also begins the next round with the standard draw.</p>
+<p>During a turn a player may:</p>
+<ul>
+<li>Play any number of legal cards from their hand, one at a time or through a qualifying sequence.</li>
+<li>Extend, redirect, replace and contest reachable positions.</li>
+<li>Inject a correctly oriented Limb as described in section 11.</li>
+<li>Discard at most one card voluntarily, without a replacement draw.</li>
+<li>End the turn, whether or not a placement is available.</li>
+</ul>
+<p>If no card qualifies, pass by ending the turn; an invalid placement is never permitted. Passing does not end the round. Computer players use a bounded turn strategy for pacing; it does not impose a three-move limit on human players.</p>
+<h3 id="7-1-deck-exhaustion">7.1 Deck exhaustion</h3>
+<p>Whenever a draw is requested and the communal deck is empty, shuffle the communal discard pile into a fresh deck and continue drawing. Clear the discard pile. Do not shuffle active board cards, Avatars, Prize markers or cards held in either hand. If both draw and discard piles are empty, the draw stops.</p>
+<h2 id="8-deck-connection-and-bonus-draws">8. Deck connection and bonus draws</h2>
+<p>A deck connection requires a continuous live allied limb pipeline ending at the central communal deck. The starting Avatar-to-deck adjacency does not qualify. Terminal Hands cannot carry a deck connection.</p>
+<p>When a player establishes a qualifying deck connection, that player immediately draws one additional card. At the start of each of their subsequent turns, they draw one extra card while the connection remains intact. The link bonus is in addition to the standard draw.</p>
+<p>After a replacement, takeover or injection, re-evaluate both players&#x27; networks. Breaking a deck connection stops future bonus draws. Re-establishing a connection during the player&#x27;s own turn grants the immediate bonus again. No opponent-turn bonus is transferred to the other player.</p>
+<h2 id="9-rock-paper-scissors-trump-mechanic">9. Rock-Paper-Scissors trump mechanic</h2>
+<p>The standard hierarchy is:</p>
+<table><thead><tr><th>Hand type</th><th>Defeats</th></tr></thead><tbody>
+<tr><td>Rock</td><td>Scissors</td></tr>
+<tr><td>Scissors</td><td>Paper</td></tr>
+<tr><td>Paper</td><td>Rock and Boxing Glove</td></tr>
+<tr><td>Boxing Glove</td><td>Rock and Scissors</td></tr>
+</tbody></table>
+<p>An exposed position is an occupied enemy cell that the attacking player can legally reach from their own live pipeline. A connected Limb or Hand may replace an exposed opposing Limb. The displaced Limb is discarded. A Limb cannot replace an opposing Hand.</p>
+<p>An opposing Hand can only be replaced by a connected Hand that wins the hierarchy, including equal-type precedence under Tire Break. Direction and connector requirements still apply.</p>
+<h2 id="10-tire-break-activation-precedence">10. Tire Break — activation precedence</h2>
+<p>When two opposing Hand cards compete for the same reachable occupied cell, compare the incoming Hand with the defending Hand using the hierarchy. The newest qualifying winning Hand takes the contested position; discard the displaced Hand. This rule concerns a legal placement or injected Hand challenge, not adjacency by itself.</p>
+<h3 id="10-1-same-hand-challenges">10.1 Same-Hand challenges</h3>
+<p>Rock versus Rock, Paper versus Paper, Scissors versus Scissors and Boxing Glove versus Boxing Glove are ties won by the newest qualifying activation. The incoming card must still be connected and legally oriented.</p>
+<h3 id="10-2-boxing-gloves">10.2 Boxing Gloves</h3>
+<p>Boxing Gloves defeat Rock and Scissors but lose to Paper. This applies to all three orientations of Boxing Glove. A newer Glove defeats an equal defending Glove. A losing challenge is not a legal placement and does not consume the unplayed card.</p>
+<h3 id="10-3-pipeline-cleanup">10.3 Pipeline cleanup</h3>
+<p>After each placement or injection, trace both players&#x27; pipelines from their Avatars. Discard every Limb or Hand that no longer reaches its own Avatar via qualified matching edges. A challenged position does not automatically destroy the entire field; unrelated, still-connected pipelines remain.</p>
+<h2 id="11-special-moves">11. Special moves</h2>
+<h3 id="11-1-inject-limb">11.1 Inject Limb</h3>
+<p>Insert a correctly oriented Limb between a connected parent Limb and its terminal Hand. The inserted Limb must support the existing entry and exit direction and both qualified interfaces. Move the Hand exactly one tile farther along the lane without changing the Hand&#x27;s orientation.</p>
+<p>The destination must be legal. It cannot be a reserved rear tile, own occupied tile, communal deck or either Avatar. An opponent&#x27;s Limb may be displaced; an opponent&#x27;s Hand requires the moved Hand to win the Tire Break hierarchy. A shifted Hand cannot capture a Prize by moving onto the opponent Avatar. Apply cleanup and deck-link updates after the atomic injection.</p>
+<h3 id="11-2-multi-card-sequence-browser-convenience">11.2 Multi-card sequence (browser convenience)</h3>
+<p>Select Sequence, queue two to eight distinct cards from the active hand in the desired order, and rotate the last queued card when allowed. Preview displays a legal ordered route; Next route cycles other discovered routes. Each step must be adjacent to the previous step and use an unused coordinate. The search is bounded and may not display every possible legal route.</p>
+<p>Play route commits the entire selected sequence only after revalidating every step. Nothing is consumed if validation fails. A Prize capture must be the final step in a sequence. Cancel exits without spending cards.</p>
+<h3 id="11-3-visual-registration-overlay">11.3 Visual registration overlay</h3>
+<p>The optional registration guide overlays six regions (2 × 3) and ten edge marks on each card. Tune dots adjusts visual marks in this browser. Reset dots clears those adjustments. These marks do not affect legal placements, scoring, AI or save-game rules.</p>
+<h2 id="12-capturing-a-prize-and-round-reset">12. Capturing a Prize and round reset</h2>
+<p>To capture a Prize, place a qualifying horizontal Rock, Paper, Scissors or Boxing Glove directly onto the opposing Avatar tile from an adjacent, reachable allied Limb. The same qualified edge and direction rules apply. Merely touching or approaching the Avatar, placing a Limb next to it, or injecting a Hand toward it does not score.</p>
+<p>On a successful overlap:</p>
+<ol>
+<li>The attacking Hand and every occupied playable field card enter the communal discard pile.</li>
+<li>The scoring player receives one Prize; both Avatars and the central deck remain.</li>
+<li>Both deck links and active Hand positions reset.</li>
+<li>Each player retains unplayed cards in hand.</li>
+<li>If the scoring player now has two Prizes, the match ends. Otherwise the next round begins with the previous round&#x27;s winner taking the first turn and drawing one standard card (or the configured playtest draw).</li>
+</ol>
+<p>The scoring card never permanently overwrites the opponent Avatar. The field resets after the final Prize too.</p>
+<h2 id="13-victory-conditions">13. Victory conditions</h2>
+<p>The standard match is best of three: first to capture two Prizes wins. The final score can be 2–0 or 2–1.</p>
+<p>Tabletop variants may be agreed before play, including a single-round victory (one Prize) or another agreed Prize limit using sufficient markers. The current browser implementation supports the standard two-Prize match; those alternative victory conditions are tabletop variants, not selectable digital modes.</p>
+<h2 id="14-digital-arena-controls">14. Digital arena controls</h2>
+<table><thead><tr><th>Control</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>Select card / tap again</td><td>Reveal legal positions; rotate a rotatable selection</td></tr>
+<tr><td>Rotate (R)</td><td>Rotate selected card, or last queued card, 180°</td></tr>
+<tr><td>Gold tile / lightning</td><td>Legal placement or takeover</td></tr>
+<tr><td>Star on enemy Avatar</td><td>Qualifying Prize overlap</td></tr>
+<tr><td>Discard</td><td>Voluntarily discard one selected card per turn</td></tr>
+<tr><td>Inject</td><td>Select a Limb and choose a qualifying terminal Hand target</td></tr>
+<tr><td>Sequence</td><td>Queue, preview, choose and commit a multi-card route</td></tr>
+<tr><td>Hand arrows</td><td>View every card in large hands without scrolling</td></tr>
+<tr><td>Fit / − / +</td><td>Fit entire field, zoom out, zoom in</td></tr>
+<tr><td>Drag / arrow keys</td><td>Pan the enlarged field (focus field for arrow keys)</td></tr>
+<tr><td>End turn</td><td>Pass to the opponent</td></tr>
+<tr><td>Escape</td><td>Cancel placement mode or close an open dialog</td></tr>
+<tr><td>Dots</td><td>Registration toggle, tune and reset</td></tr>
+<tr><td>Info / Log / Rules</td><td>Match settings, activity and rule reference</td></tr>
+<tr><td>Menu</td><td>New match, restart, save, load, settings and quit</td></tr>
+</tbody></table>
+<p>The arena is designed for a single viewport; the expandable board has its own pan/zoom surface and the hand is paginated. Longer documentation and saved-slot lists use contained dialogs.</p>
+<p>Local PvP, Player vs Computer and Computer vs Computer modes are available. Local named saves, JSON export/import and autosave preserve the match on the same browser origin. The game does not require online accounts or multiplayer networking.</p>
+<h2 id="15-quick-reference">15. Quick reference</h2>
+<ul>
+<li>Match edges AND qualified card profiles; never connect diagonally.</li>
+<li>Keep direct Avatar links in the default player orientation.</li>
+<li>Use Limbs to carry the pathway; Hands are terminal.</li>
+<li>Only elbows and horizontal Hands may manually rotate 180°.</li>
+<li>Draw at the start of each turn and gain a bonus from a live deck link.</li>
+<li>Play as many legal cards as desired; discard at most one voluntarily.</li>
+<li>Cover exposed enemy Limbs with a qualifying connected card; challenge enemy Hands with a winning Hand.</li>
+<li>Newest equal-type activation wins. Paper defeats Boxing Glove.</li>
+<li>Recycle the discard pile when a draw requires it; clean disconnected pipelines immediately.</li>
+<li>Overlap the opposing Avatar with a qualifying horizontal terminal Hand to earn a Prize.</li>
+<li>Clear playable field cards after every Prize, retain unplayed hands, and let the round winner start the next round.</li>
+<li>Capture two Prizes to win the standard match.</li>
+</ul>
+<hr>
+<p><strong>NAÏVETÉ: BASE INSTINCTS</strong></p>
+<p><em>A vibrant expression of digital imperfection.</em></p>
+<p><strong>Imperfection is our protocol.</strong></p></main></body></html>

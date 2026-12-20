@@ -1,0 +1,15 @@
+.reg-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:8px}.reg-controls button{font-size:11px;padding:7px 9px;border-radius:9px;background:#173447;color:#f2ffff;border:1px solid #60c3d3;cursor:pointer}.reg-controls button[aria-pressed=true]{background:#137e83;border-color:#b0ffff}.reg-controls button:disabled{opacity:.4}.reg-help{font-size:10px;opacity:.7}.tile,.card{position:relative}.reg-overlay{position:absolute;inset:4px;z-index:9;pointer-events:none;display:none;transform:rotate(var(--reg-rotation));transform-origin:center;overflow:visible}.reg-visible .reg-overlay{display:block}.reg-six{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);border:1px dashed #fff9;opacity:.95}.reg-six i{display:flex;align-items:center;justify-content:center;font-size:9px;font-style:normal;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;background:#041b2740;border:1px dashed #fff6}.reg-edge{position:absolute;display:flex;justify-content:space-around;align-items:center}.reg-N,.reg-S{left:0;right:0;height:12px;flex-direction:row}.reg-N{top:-6px}.reg-S{bottom:-6px}.reg-E,.reg-W{top:0;bottom:0;width:12px;flex-direction:column}.reg-E{right:-6px}.reg-W{left:-6px}.reg-dot{display:block;width:9px;height:9px;border-radius:50%;border:1.5px solid #e5ffff;background:#122b39;box-shadow:0 0 2px #000}.reg-dot.on{background:#ff3e4d;border-color:#fff;box-shadow:0 0 6px #ff3e4d}.reg-edit .reg-overlay{pointer-events:auto}.reg-edit .reg-dot{cursor:crosshair;pointer-events:auto;width:12px;height:12px}.reg-edit .reg-six{pointer-events:none}.reg-edit .reg-edge{pointer-events:none}.reg-edit .reg-dot{pointer-events:auto}.reg-visible .card.selected .reg-overlay{filter:drop-shadow(0 0 2px #000)}@media(max-width:850px){.reg-controls{width:100%;margin:6px 0}.reg-help{display:none}.reg-dot{width:7px;height:7px}}
+.reg-edit .reg-overlay{pointer-events:none}
+.reg-edit .reg-dot{pointer-events:auto}
+/* Compact non-modal guide: close it to tune the cards on the field. */
+.reg-controls{position:relative;margin:0;display:block;width:auto}
+.reg-controls #regPanelBtn{font-size:11px;padding:5px 8px;min-height:30px;border:1px solid #475b6c;background:#253646;color:var(--text);border-radius:8px}
+.reg-controls #regPanelBtn.guide-on{background:#1b635d;border-color:#77e8db;color:#fff}
+.reg-controls #regPanelBtn.guide-edit{background:#735128;border-color:var(--gold);color:var(--gold)}
+.registration-panel{position:absolute;z-index:30;right:0;top:calc(100% + 5px);width:220px;display:grid;gap:6px;padding:9px;background:#172736;border:1px solid #72a4af;border-radius:10px;box-shadow:0 8px 30px #0009}
+.registration-panel button{min-height:34px;text-align:left;font-size:12px}
+.registration-panel .reg-help{display:block;font-size:10px;color:#cbdde2;line-height:1.4}
+.reg-overlay{border-radius:6px}
+.reg-dot{width:clamp(3px,1vw,9px);height:clamp(3px,1vw,9px)}
+.reg-edit .reg-dot{width:clamp(6px,2vw,12px);height:clamp(6px,2vw,12px)}
+@media(max-width:680px){.reg-controls #regPanelBtn{min-height:29px;min-width:27px;padding:4px 5px}}

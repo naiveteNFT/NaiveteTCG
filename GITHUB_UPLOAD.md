@@ -1,0 +1,21 @@
+# NAÏVETÉ v2.7.4 — GitHub Pages upload
+
+This directory contains the complete prebuilt static game. No dependency
+installation or build step is needed to publish it.
+
+1. Back up the existing repository and export a game save if needed.
+2. Upload the extracted files and folders (not the ZIP) to the existing
+   GitHub Pages publishing root. Keep the assets/ directory and .nojekyll.
+3. Commit to the branch that currently publishes your site.
+4. After Pages redeploys, open the game, refresh, and check the title, the
+   Rules panel, hand navigation and the board controls.
+
+If you use a GitHub Actions build instead, use the separate source archive
+and its README. All URLs in this static build are relative to the site root.
+
+For local testing, run `py -m http.server 8091` from this folder and open
+http://localhost:8091. Do not double-click index.html as file:// is unsupported.
+
+The updated rulebook is available in-game and as rulebook.html / RULEBOOK.md.
+The release passed its automated tests, but real browser visual/touch and
+offline acceptance remain pending. No site was deployed by this delivery.

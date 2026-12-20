@@ -1,0 +1,335 @@
+import {AVATARS,coord,same,connectors,effectiveRotation,defaultFlip,canRotate,isRotated,createGame,tileAt,legalCells,sceneBounds,occupiedBounds,play,endTurn,discardCard,placementHint,injectionOptions,injectCard,planSequence,playSequence} from './engine.js';
+import {fitBoardViewport,handViewport,handPageInfo} from './viewport.js';
+
+const $=id=>document.getElementById(id);
+const packName=p=>p===0?'CYAN':'PINK';
+const helpOpen=()=>[...document.querySelectorAll('dialog')].some(d=>d.open);
+const locked=c=>!canRotate(c);
+let state,selected=-1,flip=0,mode='normal',queue=[],plans=[],planIndex=0;
+let zoom=1,boardSize={cols:1,rows:3},handPage=0,handCapacity=1,lastHandPlayer=null;
+let art={},cardBacks={},logClearedAt=null,previousHands=null;
+const canAct=()=>!!state&&!state.over&&window.NaiveteGame?.canInteract?.()!==false;
+const rotationLabel=(card,p,f)=>locked(card)?'FIXED':isRotated({...card,owner:p,flip:f})?'↻ 180°':'↻ 0°';
+function vector(c){
+ const points=[[30,0],[60,40],[30,80],[0,40]];
+ return `<svg viewBox="0 0 60 80" aria-hidden="true"><circle cx="30" cy="40" r="9" fill="#ffda76" stroke="#182532" stroke-width="2"/>${connectors(c).map(d=>`<path d="M30 40 L${points[d][0]} ${points[d][1]}" stroke="#f6d276" stroke-width="10" stroke-linecap="round"/>`).join('')}<circle cx="30" cy="40" r="5" fill="#fff3c1"/></svg>`;
+}
+function assetPath(c){
+ const key=c.type==='avatar'?`avatar-p${c.owner+1}`:c.type==='deck'?'deck':c.name.toLowerCase().replaceAll(' ','-');
+ if(c.type==='avatar'&&c.owner===1&&$('pinkAvatar').value==='2')return './assets/pink/avatar2.webp';
+ return art[c.owner===1?'pink':'cyan']?.[key]||null;
+}
+function artwork(c){
+ const path=c.type==='deck'?(cardBacks.cyan||assetPath(c)):assetPath(c);
+ return path?`<img class="card-art" src="${path}" alt="" draggable="false" style="transform:rotate(${effectiveRotation(c)*90}deg)" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="art-fallback" hidden>${vector(c)}</span>`:vector(c);
+}
+function registration(c){return window.NaiveteRegistration?.overlay(c,effectiveRotation(c))||''}
+function status(text){$('message').textContent=text;$('message').title=text}
+function renderMatch(){
+ const p=state.turn;
+ document.body.dataset.activePack=p===0?'cyan':'pink';
+ for(let i=0;i<2;i++){
+  $('score'+i).innerHTML=`${state.score[i]} <small>/ 2</small>`;
+  $('prizes'+i).innerHTML=Array.from({length:2},(_,n)=>`<span class="prize-token${state.score[i]>n?' earned':''}" aria-hidden="true">★</span>`).join('');
+  $('prizes'+i).setAttribute('aria-label',`${state.score[i]} of 2 Prizes captured`);
+  $('handCount'+i).textContent=`${state.hands[i].length} cards`;
+  $('player'+i).classList.toggle('active',p===i&&!state.over);
+ }
+ $('round').textContent=String(state.round).padStart(2,'0');
+ $('deckCount').textContent=state.deck.length;
+ $('discardCount').textContent=state.discard.length;
+ const connected=state.connected.map((v,i)=>v?`P${i+1}`:'').filter(Boolean).join('+');
+ $('links').textContent=connected||'—';
+ $('drawStatus').textContent=state.over?'Match complete.':`${packName(p)} · ${state.hands[p].length} cards in hand · +${state.settings.drawPerTurn} standard start-of-turn draw. ${connected?'Deck link: '+connected+'.':'No active deck link.'}`;
+ $('turnLabel').textContent=state.over?`${packName(state.score[0]>state.score[1]?0:1)} WINS!`:`${packName(p)}’S TURN`;
+ $('pinkPortrait').src=`./assets/pink/avatar${$('pinkAvatar').value==='2'?2:1}.webp`;
+ $('matchResult').hidden=!state.over;
+ $('winnerLabel').textContent=state.over?`${packName(state.score[0]>state.score[1]?0:1)} WINS!`:'';
+}
+function applyCamera(){
+ const sc=$('boardScroll'),board=$('board');
+ const {tileWidth,tileHeight,gap}=fitBoardViewport(sc.clientWidth,sc.clientHeight,boardSize.cols,boardSize.rows,zoom);
+ board.style.setProperty('--tile-w',tileWidth+'px');
+ board.style.setProperty('--tile-h',tileHeight+'px');
+ board.style.setProperty('--tile-gap',gap+'px');
+ $('zoomLabel').textContent=Math.round(zoom*100)+'%';
+ $('zoomOut').disabled=zoom<=.65;
+ $('zoomIn').disabled=zoom>=3;
+}
+function centerBoard(){
+ const sc=$('boardScroll');
+ sc.scrollTo({left:Math.max(0,(sc.scrollWidth-sc.clientWidth)/2),top:Math.max(0,(sc.scrollHeight-sc.clientHeight)/2),behavior:'instant'});
+}
+function setZoom(n){
+ const sc=$('boardScroll'),x=(sc.scrollLeft+sc.clientWidth/2)/Math.max(1,sc.scrollWidth),y=(sc.scrollTop+sc.clientHeight/2)/Math.max(1,sc.scrollHeight);
+ zoom=Math.max(.65,Math.min(3,n));applyCamera();
+ sc.scrollTo({left:Math.max(0,x*sc.scrollWidth-sc.clientWidth/2),top:Math.max(0,y*sc.scrollHeight-sc.clientHeight/2),behavior:'instant'});
+}
+function revealCell(x,y){
+ const sc=$('boardScroll'),el=$('board').querySelector(`[data-x="${x}"][data-y="${y}"]`);
+ if(!el)return;
+ const a=sc.getBoundingClientRect(),b=el.getBoundingClientRect();
+ if(b.left<a.left||b.right>a.right)sc.scrollLeft+=(b.left+b.right-a.left-a.right)/2;
+ if(b.top<a.top||b.bottom>a.bottom)sc.scrollTop+=(b.top+b.bottom-a.top-a.bottom)/2;
+}
+function renderBoard(card){
+ const p=state.turn,board=$('board');
+ const injections=mode==='inject'&&card?injectionOptions(state,p,card,flip):[];
+ const positions=mode==='inject'?injections.map(v=>[v.x,v.y]):mode==='batch'?[]:card?legalCells(state,p,card,flip):[];
+ const legal=new Set(positions.map(v=>coord(...v)));
+ const route=mode==='batch'&&plans.length?plans[planIndex]:[];
+ const destinations=mode==='inject'?injections.map(v=>[v.toX,v.toY]):[];
+ const destinationKeys=new Set(destinations.map(v=>coord(...v)));
+ const candidates=route.length?route.map(v=>[v.x,v.y]):[...positions,...destinations];
+ const bounds=sceneBounds(state,candidates),occupied=occupiedBounds(state);
+ boardSize={cols:bounds.maxX-bounds.minX+1,rows:bounds.maxY-bounds.minY+1};
+ board.style.gridTemplateColumns=`repeat(${boardSize.cols},var(--tile-w))`;
+ board.style.gridTemplateRows=`repeat(${boardSize.rows},var(--tile-h))`;
+ $('gridStatus').textContent=`${occupied.maxX-occupied.minX+1} × ${occupied.maxY-occupied.minY+1}`;
+ $('gridStatus').title=`Occupied extent · viewing ${boardSize.cols} × ${boardSize.rows}`;
+ board.setAttribute('aria-rowcount',boardSize.rows);board.setAttribute('aria-colcount',boardSize.cols);
+ const fragment=document.createDocumentFragment();
+ for(let y=bounds.minY;y<=bounds.maxY;y++)for(let x=bounds.minX;x<=bounds.maxX;x++){
+  const c=tileAt(state,x,y),k=coord(x,y),cell=document.createElement('div');
+  const allowed=legal.has(k),step=route.findIndex(v=>v.x===x&&v.y===y);
+  cell.className='cell'+(allowed||step>=0?' legal':'')+(c?' occupied':'');
+  cell.dataset.x=String(x);cell.dataset.y=String(y);
+  cell.setAttribute('role','gridcell');
+  const capture=(allowed||step>=0)&&same(x,y,AVATARS[1-p]);
+  if(capture)cell.classList.add('capture-target');
+  cell.setAttribute('aria-label',`Column ${x}, row ${y}${c?', '+c.name:''}${capture?', Prize target':allowed?', legal move':''}${step>=0?', step '+(step+1):''}`);
+  if(step>=0){cell.dataset.step=String(step+1);cell.classList.add('preview-only')}
+  if(destinationKeys.has(k)&&!allowed){cell.classList.add('injection-preview');cell.title='Possible advanced Hand destination';}
+  if(c){
+   const cls=c.type==='avatar'?`avatar${c.owner}`:c.type==='deck'?'deck-tile':`owner${c.owner}`;
+   const top=c.type==='avatar'?`P${c.owner+1}`:c.type==='deck'?`DECK · ${state.deck.length}`:c.type.toUpperCase();
+   cell.innerHTML=`<div class="tile ${cls}">${artwork(c)}${registration(c)}<span class="tile-head">${top}</span><span class="tile-foot">${c.name}</span></div>`;
+  }
+  if(step>=0&&!c){const planned=route[step],preview=state.hands[p][planned.index];if(preview)cell.innerHTML=`<div class="tile planned-card owner${p}">${artwork({...preview,owner:p,flip:planned.flip})}<span class="tile-foot">${preview.name}</span></div>`;}
+  if(allowed){
+   cell.tabIndex=0;
+   const action=()=>mode==='inject'?injectAt(x,y):placeCard(x,y);
+   cell.addEventListener('click',action);
+   cell.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}});
+  }
+  fragment.append(cell);
+ }
+ board.replaceChildren(fragment);applyCamera();
+ return {legalCount:legal.size,injections};
+}
+function renderHand(followSelection=false){
+ if(!state)return;
+ const p=state.turn,hand=$('hand'),windowEl=$('handWindow'),cards=state.hands[p];
+ if(lastHandPlayer!==p){handPage=0;lastHandPlayer=p}
+ const computed=getComputedStyle($('floatingDock'));
+ const desired=parseFloat(computed.getPropertyValue('--card-h'))||windowEl.clientHeight-8;
+ // Computed custom properties may contain clamp(); card height is always
+ // bounded by the actual hand viewport rather than parsing the formula.
+ const gap=parseFloat(getComputedStyle(hand).gap)||7;
+ const geom=handViewport(windowEl.clientWidth,windowEl.clientHeight,Number.isFinite(desired)?desired:windowEl.clientHeight-8,gap);
+ if(followSelection&&selected>=0&&geom.capacity!==handCapacity)handPage=Math.floor(selected/geom.capacity);
+ handCapacity=geom.capacity;
+ const page=handPageInfo(cards.length,handCapacity,handPage);handPage=page.page;
+ hand.style.setProperty('--actual-card-w',geom.cardWidth+'px');hand.style.setProperty('--actual-card-h',geom.cardHeight+'px');
+ $('handPage').textContent=`${page.page+1} / ${page.pages}`;
+ $('handPage').title=cards.length?`Cards ${page.start+1}–${page.end} of ${cards.length}`:'Empty hand';
+ $('handPrev').disabled=page.page===0;$('handNext').disabled=page.page>=page.pages-1;
+ $('emptyHand').hidden=cards.length>0;
+ const focusedId=document.activeElement?.dataset?.cardId;
+ const fragment=document.createDocumentFragment();
+ for(let i=page.start;i<page.end;i++){
+  const c=cards[i],q=queue.find(v=>v.index===i),qi=queue.findIndex(v=>v.index===i);
+  const shownFlip=q?.flip??(selected===i?flip:defaultFlip(p,c));
+  const btn=document.createElement('button');
+  btn.type='button';btn.dataset.cardId=c.id;btn.dataset.name=c.name;btn.dataset.handIndex=String(i);
+  btn.className='card'+(selected===i?' selected':'')+(q?' queued':'');
+  btn.setAttribute('aria-pressed',String(selected===i||!!q));
+  btn.setAttribute('aria-label',`${c.name}, ${rotationLabel(c,p,shownFlip)}${q?', queued '+(qi+1):''}`);
+  btn.title=c.name+' · '+rotationLabel(c,p,shownFlip);
+  btn.disabled=!canAct();
+  const visual={...c,owner:p,flip:shownFlip};
+  btn.innerHTML=`<span class="name">${c.name}</span>${artwork(visual)}${registration(visual)}${q?`<span class="queue-number">${qi+1}</span>`:''}<span class="rotation-indicator">${locked(c)?'FIXED':selected===i||q?rotationLabel(c,p,shownFlip):'↻'}</span>`;
+  btn.onclick=()=>{
+   if(!canAct())return;
+   if(mode==='batch'){
+    const existing=queue.findIndex(v=>v.index===i);
+    if(existing>=0)queue.splice(existing,1);
+    else if(queue.length<8)queue.push({index:i,flip:defaultFlip(p,c)});
+    else{status('The sequence queue holds at most eight cards. Remove one to add another.');return}
+    plans=[];planIndex=0;
+   }else if(selected===i){if(!locked(c))flip=1-flip}
+   else {selected=i;flip=defaultFlip(p,c)}
+   render();
+  };
+  fragment.append(btn);
+ }
+ hand.replaceChildren(fragment);
+ if(focusedId){const focused=[...hand.children].find(el=>el.dataset.cardId===focusedId);focused?.focus({preventScroll:true})}
+}
+function renderActions(card,legalCount){
+ const interactive=canAct(),p=state.turn;
+ const batch=mode==='batch',inject=mode==='inject';
+ $('floatingDock').dataset.mode=mode;$('modeChip').textContent=batch?'SEQUENCE':inject?'INJECT':'PLACE';
+ $('sequenceControls').hidden=!batch&&!inject;
+ const queueNames=queue.map((q,i)=>`${i+1}. ${state.hands[p][q.index]?.name||'?'}${isRotated({...state.hands[p][q.index],owner:p,flip:q.flip})?' ↻':''}`);
+ $('modeLabel').textContent=batch?`${queue.length}/8 queued${plans.length?' · Route '+(planIndex+1)+'/'+plans.length:''}`:'Injection mode · choose a Limb';
+ $('modeLabel').title=queueNames.join('\n');
+ const summary=$('queueSummary');summary.hidden=!batch||!queue.length;
+ summary.replaceChildren(...queue.map((q,i)=>{
+  const c=state.hands[p][q.index],b=document.createElement('button');
+  b.type='button';b.className='queue-chip';b.textContent=(i+1)+' · '+c.name.replace('Horizontal','H').replace('Vertical','V').replace('Left','L').replace('Right','R').replace(' Hand','').replace('Boxing Glove','Glove');
+  b.title=queueNames[i]+' · remove';b.setAttribute('aria-label','Remove '+queueNames[i]);b.disabled=!interactive;
+  b.onclick=()=>{queue.splice(i,1);plans=[];planIndex=0;render()};return b
+ }));
+ for(const id of ['planBtn','nextPlanBtn','commitBtn','rotateQueueBtn'])$(id).hidden=!batch;
+ $('rotateQueueBtn').disabled=!interactive||!queue.length||locked(state.hands[p][queue.at(-1)?.index]);
+ $('planBtn').disabled=!interactive||queue.length<2;
+ $('nextPlanBtn').disabled=!interactive||plans.length<2;
+ $('commitBtn').disabled=!interactive||!plans.length;
+ for(const [id,active] of [['injectBtn',inject],['batchBtn',batch]]){
+  $(id).classList.toggle('active-mode',active);$(id).setAttribute('aria-pressed',String(active));$(id).disabled=!interactive;
+ }
+ $('handTitle').textContent=`${packName(p)} · ${state.hands[p].length} CARDS`;
+ $('rotateBtn').disabled=!interactive||(!batch&&(!card||locked(card)))||(batch&&(!queue.length||locked(state.hands[p][queue.at(-1)?.index])));
+ $('discardBtn').disabled=!interactive||!card||batch||state.discardsThisTurn>=1;
+ $('endBtn').disabled=!interactive;
+ if(state.over)status('Match complete! Two Prizes captured. Play again from the field or menu.');
+ else if(!interactive)status('Computer is playing. Open the menu, rules or activity to pause.');
+ else if(batch)status(plans.length?`Route ${planIndex+1}/${plans.length} · Numbered tiles show the order. Play route to commit.`:'Select 2–8 cards in order. Tap queued cards again to remove them.');
+ else if(inject)status(card?`${legalCount} injection target${legalCount===1?'':'s'} for ${card.name}. Tap a gold existing Hand tile.`:'Select a Limb, then choose a highlighted terminal Hand.');
+ else if(card){
+  const [ax,ay]=AVATARS[p];
+  const reason=legalCount?'Tap a gold tile to place, or a star to score.':placementHint(state,p,card,ax+1,ay,flip);
+  status(`${card.name} · ${rotationLabel(card,p,flip)} · ${legalCount} legal. ${reason}`);
+ }else status('Select a card. Gold = legal placement · ★ = Prize target.');
+}
+function renderLog(){
+ const end=logClearedAt===null?25:state.events.includes(logClearedAt)?Math.min(25,state.events.indexOf(logClearedAt)):25;
+ $('log').replaceChildren(...state.events.slice(0,end).map(event=>{const el=document.createElement('div');el.className='log-entry';el.textContent=event;return el}));
+}
+function render(){
+ renderMatch();
+ const card=canAct()&&selected>=0?state.hands[state.turn][selected]:null;
+ const {legalCount}=renderBoard(card);
+ renderActions(card,legalCount);
+ renderHand(true);renderLog();checkDrawAnimations();
+ window.dispatchEvent(new Event('naivete:render'));
+}
+function injectAt(x,y){
+ if(!canAct()||selected<0)return;
+ const option=injectionOptions(state,state.turn,state.hands[state.turn][selected],flip).find(o=>o.x===x&&o.y===y);
+ if(option&&injectCard(state,selected,option,flip)){selected=-1;flip=0;render();revealCell(option.toX,option.toY)}
+}
+function clearMode(){mode='normal';queue=[];plans=[];planIndex=0;selected=-1;flip=0;render()}
+function placeCard(x,y){
+ if(!canAct()||selected<0)return;
+ if(play(state,selected,x,y,flip)){selected=-1;flip=0;render();revealCell(x,y)}
+}
+function newMatch(){
+ window.dispatchEvent(new Event('naivete:state-reset'));
+ previousHands=null;logClearedAt=null;handPage=0;lastHandPlayer=null;zoom=1;
+ state=createGame({handSize:Number($('startingHand').value),drawPerTurn:Number($('drawMode').value)});
+ clearMode();requestAnimationFrame(centerBoard);
+}
+function rotateSelection(){
+ if(!canAct())return;
+ if(mode==='batch'){
+  const q=queue.at(-1);
+  if(q&&!locked(state.hands[state.turn][q.index])){q.flip=1-q.flip;plans=[];planIndex=0;render()}
+ }else if(selected>=0&&!locked(state.hands[state.turn][selected])){flip=1-flip;render()}
+}
+function advanceHand(delta){
+ handPage+=delta;renderHand();
+ window.NaiveteRegistration?.refresh?.();
+}
+$('pinkAvatar').onchange=()=>render();
+$('startingHand').onchange=$('drawMode').onchange=()=>render();
+$('discardBtn').onclick=()=>{if(canAct()&&mode!=='batch'&&selected>=0&&discardCard(state,selected)){selected=-1;flip=0;render()}};
+$('rotateBtn').onclick=rotateSelection;
+$('endBtn').onclick=()=>{if(canAct()&&endTurn(state))clearMode()};
+$('zoomIn').onclick=()=>setZoom(zoom+.25);
+$('zoomOut').onclick=()=>setZoom(zoom-.25);
+$('centerBtn').onclick=()=>{zoom=1;applyCamera();centerBoard()};
+$('handPrev').onclick=()=>advanceHand(-1);
+$('handNext').onclick=()=>advanceHand(1);
+$('playAgainBtn').onclick=()=>{$('menuBtn').click();$('menuRestart').click()};
+$('clearLog').onclick=()=>{logClearedAt=state.events[0]??null;renderLog()};
+$('injectBtn').onclick=()=>{if(!canAct())return;mode=mode==='inject'?'normal':'inject';queue=[];plans=[];planIndex=0;/* Keep selected card and its current rotation */render()};
+$('batchBtn').onclick=()=>{if(!canAct())return;if(mode==='batch'){clearMode();return}mode='batch';queue=[];plans=[];planIndex=0;selected=-1;flip=0;render()};
+$('planBtn').onclick=()=>{if(!canAct())return;plans=planSequence(state,queue,30);planIndex=0;render();if(!plans.length)status('No complete legal route. Check connector directions and occupancy; nothing was consumed.')};
+$('nextPlanBtn').onclick=()=>{if(canAct()&&plans.length){planIndex=(planIndex+1)%plans.length;render()}};
+$('commitBtn').onclick=()=>{if(!canAct()||!plans.length)return;if(playSequence(state,queue,plans[planIndex]))clearMode();else{plans=[];render();status('This route is no longer legal. Preview again; no cards were consumed.')}};
+$('rotateQueueBtn').onclick=rotateSelection;
+$('cancelModeBtn').onclick=clearMode;
+
+document.addEventListener('keydown',e=>{
+ if(!canAct()||helpOpen()||!$('quitScreen').hidden||e.target.matches('select,input,textarea,[contenteditable]'))return;
+ if(e.key.toLowerCase()==='r'&&!e.repeat){e.preventDefault();rotateSelection()}
+ if(e.key==='Escape'){clearMode()}
+ if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,[role=gridcell],a')){e.preventDefault();if(endTurn(state))clearMode()}
+});
+
+function setupCamera(){
+ const sc=$('boardScroll');let drag=null;
+ sc.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('.legal,.reg-dot'))return;
+  if(sc.scrollWidth<=sc.clientWidth&&sc.scrollHeight<=sc.clientHeight)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:sc.scrollLeft,top:sc.scrollTop};
+  sc.setPointerCapture(e.pointerId);sc.classList.add('panning');e.preventDefault();
+ });
+ sc.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){sc.scrollLeft=drag.left+drag.x-e.clientX;sc.scrollTop=drag.top+drag.y-e.clientY}});
+ const stop=()=>{drag=null;sc.classList.remove('panning')};
+ sc.addEventListener('pointerup',stop);sc.addEventListener('pointercancel',stop);sc.addEventListener('lostpointercapture',stop);
+ sc.addEventListener('keydown',e=>{
+  if(e.target!==sc)return;
+  const vector={ArrowLeft:[-50,0],ArrowRight:[50,0],ArrowUp:[0,-50],ArrowDown:[0,50]}[e.key];
+  if(vector){e.preventDefault();sc.scrollBy({left:vector[0],top:vector[1]})}
+ });
+ const observer=new ResizeObserver(entries=>{
+  for(const entry of entries){
+   if(entry.target===sc)applyCamera();
+   else renderHand(true);
+  }
+  window.NaiveteRegistration?.refresh?.();
+ });
+ observer.observe(sc);observer.observe($('handWindow'));
+}
+async function loadAssets(){
+ try{
+  const res=await fetch('./assets/manifest.json');
+  if(res.ok){const json=await res.json();art=json.cardsByPack||{};cardBacks=json.cardBacks||{};render()}
+ }catch{/* Placeholder vectors retain playability if fetching assets fails. */}
+}
+function checkDrawAnimations(){
+ const current=state.hands.map(hand=>hand.map(c=>c.id));
+ if(previousHands&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const p=state.turn,prior=new Set(previousHands[p]),incoming=current[p].filter(id=>!prior.has(id));
+  if(incoming.length)requestAnimationFrame(()=>animateDraws(incoming,p));
+ }
+ previousHands=current;
+}
+function animateDraws(newIds,player){
+ const source=$('board').querySelector('[data-x="0"][data-y="0"]')||$('deckStack');
+ const target=$('hand').lastElementChild||$('handWindow');
+ const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
+ const sx=a.left+a.width/2,sy=a.top+a.height/2,dx=b.left+b.width/2-sx,dy=b.top+b.height/2-sy;
+ for(const [i] of newIds.slice(0,5).entries()){
+  const ghost=document.createElement('div');ghost.className='flying-card';
+  ghost.style.backgroundImage=`url("${cardBacks[player===0?'cyan':'pink']||'./assets/cyan/card_back.webp'}")`;
+  ghost.style.left=(sx-27)+'px';ghost.style.top=(sy-37)+'px';document.body.append(ghost);
+  const anim=ghost.animate([{transform:'translate(0,0) scale(.65) rotate(-8deg)',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.8) rotate(8deg)`,opacity:0}],{duration:550,delay:i*80,easing:'ease-in-out',fill:'forwards'});
+  anim.onfinish=()=>ghost.remove();anim.oncancel=()=>ghost.remove();
+ }
+ source.classList.remove('draw-flash');void source.offsetWidth;source.classList.add('draw-flash');
+}
+newMatch();setupCamera();loadAssets();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+window.NaiveteGame={
+ effectiveRotation,getState:()=>state,
+ loadState:next=>{window.dispatchEvent(new Event('naivete:state-reset'));state=structuredClone(next);previousHands=null;logClearedAt=null;handPage=0;lastHandPlayer=null;zoom=1;clearMode();requestAnimationFrame(centerBoard)},
+ newGame:newMatch,
+ getSettings:()=>({handSize:Number($('startingHand').value),drawPerTurn:Number($('drawMode').value),pinkAvatar:$('pinkAvatar').value}),
+ applySettings:cfg=>{if(cfg.handSize!=null)$('startingHand').value=String(cfg.handSize);if(cfg.drawPerTurn!=null)$('drawMode').value=String(cfg.drawPerTurn);if(cfg.pinkAvatar!=null)$('pinkAvatar').value=String(cfg.pinkAvatar);render()},
+ clearSelection:clearMode,render
+};
+window.dispatchEvent(new Event('naivete:ready'));

@@ -1,0 +1,116 @@
+/* Responsive, no document scrolling. Field and hand own their bounded viewports. */
+@media(max-width:950px){
+ .game-shell{gap:7px;padding:7px}
+ .save-status{display:none}
+ .player-hud{gap:6px;padding:5px 7px 5px 5px}
+ .player-name{font-size:19px}
+ .score{font-size:24px}
+ .hand-panel{--card-h:clamp(90px,16.5dvh,138px)}
+}
+@media(max-width:680px){
+ .game-shell{gap:6px;padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+ .topbar{padding:1px 0;gap:5px;min-height:40px}
+ .brand{gap:5px;align-items:center}
+ .brand h1{font-size:30px}
+ .subtitle{font-size:9px;padding:3px 5px}
+ .header-actions{gap:4px}
+ .header-actions button{min-height:31px;font-size:11px;padding:5px 7px}
+ .button-symbol{font-size:13px}
+ .header-label{display:none}
+ .match-strip{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr);gap:4px}
+ .player-hud{gap:4px;padding:4px;border-radius:8px}
+ .portrait{width:29px;height:39px;border-radius:5px}
+ .player-name{font-size:13px;letter-spacing:.1px}
+ .player-index{display:none}
+ .prize-tokens{gap:3px}
+ .prize-token{width:12px;height:12px;font-size:8px}
+ .player-hand{font-size:8px}
+ .score{font-size:16px;line-height:1}
+ .score small{display:none}
+ .match-center{gap:3px;padding:4px 3px;border-radius:8px}
+ .turn-label{font-size:11px;letter-spacing:0}
+ .resources{display:grid;grid-template-columns:1fr 1fr;gap:3px 0}
+ .resource{flex-direction:row;gap:3px;padding:1px 2px}
+ .resource:nth-child(odd){border:0}
+ .resource span{font-size:7px;letter-spacing:0}
+ .resource b{font-size:11px}
+ .link-resource b{font-size:9px}
+ .layout{gap:6px}
+ .arena{gap:4px}
+ .arena-top{gap:3px}
+ .toolbar{gap:3px}
+ .tool{min-width:27px;padding:4px 5px;min-height:29px;font-size:11px}
+ .zoom-value{min-width:32px;font-size:10px}
+ .field-meta{display:none}
+ .utility-label{display:none}
+ .board-stage{border-radius:11px}
+ .board-edge-label{font-size:8px;letter-spacing:1px}
+ .status-rail{padding:4px 6px;min-height:31px;max-height:47px;font-size:10.5px}
+ .hand-panel{--card-h:clamp(83px,15dvh,125px);padding:5px 6px 6px;gap:4px;border-radius:10px}
+ .hand-title h2{font-size:11px}
+ .hand-top{gap:4px}
+ .hand-pages{font-size:10px;gap:4px}
+ .hand-pages .tool{font-size:18px;min-width:26px;min-height:25px}
+ .mode-chip{font-size:9px;padding:2px 4px}
+ .hand{gap:5px;padding:2px 3px}
+ .card{border-radius:6px}
+ .card .name{font-size:9px;padding:2px}
+ .card .rotation-indicator{font-size:7px;line-height:1.05;padding:2px}
+ .hand-actions{gap:4px;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(64px,1.25fr)}
+ .action{min-height:44px;flex-direction:column;gap:2px;font-size:10px;padding:4px 2px;line-height:1.1}
+ .action-icon{font-size:15px}
+ .end-turn{flex-direction:row;gap:3px;font-size:11px}
+ .end-turn .action-icon{font-size:12px}
+ .sequence-controls{gap:3px;padding:3px}
+ .queue-label{flex:1 1 100%;font-size:10px}
+ .sequence-controls .compact{font-size:10px;flex:1;padding:4px 3px;min-height:26px}
+ .game-dialog{padding:11px}
+ .rule-tabs button,.menu-tabs button{font-size:11px}
+}
+@media(max-width:360px){
+ .brand h1{font-size:27px}.subtitle{font-size:8px;padding:2px 4px}
+ .portrait{width:24px;height:34px}.player-hud{gap:3px}.player-name{font-size:12px}.score{font-size:15px}
+ .mode-chip{display:none}.action{font-size:9px}.resource span{font-size:7px}
+}
+@media(max-height:550px) and (min-width:680px){
+ .game-shell{gap:5px;padding:5px}
+ .topbar{padding:0 3px}.brand h1{font-size:29px}.subtitle{font-size:12px}
+ .header-actions button{min-height:28px;padding:4px 8px}
+ .match-strip{gap:5px}.player-hud{padding:3px 6px;gap:6px}
+ .portrait{height:39px;width:29px}.player-name{font-size:16px}.prize-token{height:12px;width:12px}.player-hand{font-size:9px}
+ .score{font-size:20px}.match-center{padding:3px 5px;gap:3px}.turn-label{font-size:14px}.resource span{font-size:8px}.resource b{font-size:12px}
+ .layout{grid-template-columns:minmax(0,1fr) minmax(242px,34vw);grid-template-rows:minmax(0,1fr);gap:5px}
+ .arena{gap:3px}.field-meta{display:none}.tool{min-height:27px;padding:3px 6px}
+ .status-rail{min-height:25px;max-height:40px;font-size:10px;padding:3px 6px}
+ .hand-panel{--card-h:clamp(72px,25dvh,128px);grid-template-rows:auto minmax(0,1fr) auto auto;align-content:start;padding:5px;gap:4px}
+ .hand-top h2{font-size:11px}.hand-window{height:100%;min-height:0;align-self:stretch}
+ .hand-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .action{min-height:29px;padding:4px 3px;font-size:10px}
+ .action-icon{font-size:13px}.end-turn{grid-column:span 2}
+ .mode-chip{font-size:8px;padding:2px 4px}
+ .sequence-controls{gap:3px;padding:3px}.queue-label{flex:1 1 100%;font-size:9px}
+ .sequence-controls .compact{min-height:23px;padding:3px 4px;font-size:9px}
+}
+@media(max-height:390px) and (min-width:680px){
+ .hand-panel{--card-h:76px}
+ .hand-actions{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .action{flex-direction:column;font-size:9px;gap:1px;min-height:32px}
+ .end-turn{grid-column:span 1}
+ .sequence-controls .compact{font-size:8px;padding:2px}
+ .status-rail{font-size:9.5px}
+ .player-hand{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+ .prize-flash{animation:none!important}
+}
+.menu-tabs .menu-active{border-color:var(--gold);color:var(--gold)}
+@media(max-height:550px) and (min-width:560px) and (max-width:679px){
+ .layout{grid-template-columns:minmax(0,1fr) minmax(235px,40vw);grid-template-rows:minmax(0,1fr);gap:5px}
+ .hand-panel{grid-template-rows:auto minmax(0,1fr) auto auto;padding:4px}
+ .hand-window{height:100%;min-height:0}
+ .hand-actions{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .action{min-height:32px;font-size:9px}
+ .hand-panel .sequence-controls .compact{min-height:23px;font-size:9px}
+}
+@media(max-width:680px){.game-shell{padding-top:max(6px,env(safe-area-inset-top))}}

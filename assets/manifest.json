@@ -1,0 +1,61 @@
+{
+  "version": "1.4",
+  "packs": {
+    "0": "cyan",
+    "1": "pink"
+  },
+  "cardsByPack": {
+    "cyan": {
+      "horizontal-arm": "./assets/cyan/limb_horizontal.webp",
+      "vertical-arm": "./assets/cyan/limb_vertical.webp",
+      "left-elbow": "./assets/cyan/limb_elbow_left.webp",
+      "right-elbow": "./assets/cyan/limb_elbow_right.webp",
+      "vertical-rock": "./assets/cyan/rps_rock_vertical.webp",
+      "left-hand-rock": "./assets/cyan/rps_rock_right.webp",
+      "right-hand-rock": "./assets/cyan/rps_rock_left.webp",
+      "vertical-paper": "./assets/cyan/rps_paper_vertical.webp",
+      "left-hand-paper": "./assets/cyan/rps_paper_left.webp",
+      "right-hand-paper": "./assets/cyan/rps_paper_right.webp",
+      "vertical-scissors": "./assets/cyan/rps_scissors_vertical.webp",
+      "left-hand-scissors": "./assets/cyan/rps_scissors_left.webp",
+      "right-hand-scissors": "./assets/cyan/rps_scissors_right.webp",
+      "vertical-boxing-glove": "./assets/cyan/special_glove_vertical.webp",
+      "left-boxing-glove": "./assets/cyan/special_glove_left.webp",
+      "right-boxing-glove": "./assets/cyan/special_glove_right.webp",
+      "avatar-p1": "./assets/cyan/avatar.webp"
+    },
+    "pink": {
+      "horizontal-arm": "./assets/pink/limb_horizontal.webp",
+      "vertical-arm": "./assets/pink/limb_vertical.webp",
+      "left-elbow": "./assets/pink/limb_elbow_left.webp",
+      "right-elbow": "./assets/pink/limb_elbow_right.webp",
+      "vertical-rock": "./assets/pink/rps_rock_vertical.webp",
+      "left-hand-rock": "./assets/pink/rps_rock_left.webp",
+      "right-hand-rock": "./assets/pink/rps_rock_right.webp",
+      "vertical-paper": "./assets/pink/rps_paper_vertical.webp",
+      "left-hand-paper": "./assets/pink/rps_paper_left.webp",
+      "right-hand-paper": "./assets/pink/rps_paper_right.webp",
+      "vertical-scissors": "./assets/pink/rps_scissors_vertical.webp",
+      "left-hand-scissors": "./assets/pink/rps_scissors_left.webp",
+      "right-hand-scissors": "./assets/pink/rps_scissors_right.webp",
+      "vertical-boxing-glove": "./assets/pink/special_glove_vertical.webp",
+      "left-boxing-glove": "./assets/pink/special_glove_left.webp",
+      "right-boxing-glove": "./assets/pink/special_glove_right.webp",
+      "avatar-p2": "./assets/pink/avatar1.webp"
+    }
+  },
+  "cardBacks": {
+    "cyan": "./assets/cyan/card_back.webp",
+    "pink": "./assets/pink/card_back.webp"
+  },
+  "avatarOptions": {
+    "cyan": [
+      "avatar.webp"
+    ],
+    "pink": [
+      "avatar1.webp",
+      "avatar2.webp"
+    ]
+  },
+  "cardCopies": {}
+}
