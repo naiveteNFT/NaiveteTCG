@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./ui.css">
   <link rel="stylesheet" href="./registration.css">
   <script defer src="./registration.js"></script>
-  <title>NAÏVETÉ: Base Instincts — Arena Edition v2.7.4</title>
+  <title>NAÏVETÉ: Base Instincts — Play &amp; Collect v2.7.6</title>
 </head>
 <body>
 <div id="gameShell" class="game-shell">
@@ -21,13 +21,14 @@
     </div>
     <div class="header-actions">
       <span id="saveState" class="save-status" aria-live="polite">Local playtest</span>
+      <button id="profileBtn" class="profile-shortcut secondary" aria-haspopup="dialog" title="Player profile"><span class="profile-emblem" aria-hidden="true">★</span><span>Lv <b id="profileLevel">1</b></span><span class="header-profile-name" id="profileName">Player</span><progress id="headerXP" max="100" value="0" aria-label="Level progress"></progress></button>
       <button id="helpBtn" class="secondary" aria-label="How to play" title="How to play"><span class="button-symbol">?</span> <span class="header-label">Rules</span></button>
       <button id="menuBtn" class="primary"><span class="button-symbol">☰</span> <span>Menu</span></button>
     </div>
   </header>
   <section class="match-strip" aria-label="Match status">
     <div class="player-hud cyan-player" id="player0">
-      <div class="portrait"><img src="./assets/cyan/avatar.webp" alt="Cyan Avatar"></div>
+      <div class="portrait"><img id="cyanPortrait" src="./assets/cyan/avatar.webp" alt="Cyan Avatar"></div>
       <div class="player-details"><div class="player-name">CYAN <span class="player-index">P1</span></div><div class="prize-tokens" id="prizes0" aria-label="Cyan prizes"></div><span class="player-hand" id="handCount0">6 cards</span></div>
       <b id="score0" class="score">0 <small>/ 2</small></b>
     </div>
@@ -55,7 +56,7 @@
           <button id="zoomIn" class="tool" aria-label="Zoom in" title="Zoom in">+</button>
           <button id="centerBtn" class="tool fit-button" title="Fit entire board">⌖ <span>Fit</span></button>
         </div>
-        <div class="field-meta"><span class="legend-gold"></span><span>Legal move</span><span id="gridStatus" class="grid-status">1 × 3</span></div>
+        <div class="field-meta"><span class="legend-gold"></span><span>Tap gold</span><span id="gridStatus" class="grid-status">1 × 3</span></div>
         <div class="toolbar utility-tools" aria-label="Match tools">
           <div id="registrationMount"></div>
           <button id="toggleStats" class="tool" aria-label="Match info" aria-haspopup="dialog" title="Match info"><span>ⓘ</span><span class="utility-label"> Info</span></button>
@@ -69,9 +70,9 @@
         <div class="board-edge-label north-label" aria-hidden="true">▲ CYAN</div>
         <div class="board-edge-label south-label" aria-hidden="true">▼ PINK</div>
         <div id="prizeFlash" class="prize-flash" hidden aria-live="polite"></div>
-        <div id="matchResult" class="match-result" hidden><strong id="winnerLabel"></strong><button id="playAgainBtn" class="primary">Play again</button></div>
+        <div id="matchResult" class="match-result" hidden><strong id="winnerLabel"></strong><span id="matchXP" class="match-xp" hidden></span><div class="result-actions"><button id="playAgainBtn" class="primary">↻ Play again</button><button id="resultCollection" class="secondary">★ Collection</button></div></div>
       </div>
-      <div class="status-rail" id="message" aria-live="polite">Select a card to reveal legal placements.</div>
+      <div class="status-rail" id="message" aria-live="polite">Pick a card! Tap a glowing spot to play it.</div>
     </section>
     <section class="hand-panel" id="floatingDock" aria-label="Active hand and game actions">
       <div class="hand-top">
@@ -97,10 +98,10 @@
         <button id="cancelModeBtn" class="secondary compact" aria-label="Cancel mode">✕ Cancel</button>
       </div>
       <div class="hand-actions" aria-label="Card actions">
-        <button id="rotateBtn" class="secondary action" disabled title="Rotate selected card (R)"><span class="action-icon">↻</span><span>Rotate</span></button>
-        <button id="discardBtn" class="secondary action" disabled title="Discard selected card (once per turn)"><span class="action-icon">♻</span><span>Discard</span></button>
-        <button id="injectBtn" class="secondary action" aria-pressed="false" title="Inject a limb"><span class="action-icon">⤓</span><span>Inject</span></button>
-        <button id="batchBtn" class="secondary action" aria-pressed="false" title="Queue multiple cards"><span class="action-icon">▤</span><span>Sequence</span></button>
+        <button id="rotateBtn" class="secondary action" disabled title="Turn selected card 180° (R)"><span class="action-icon">↻</span><span>Turn</span></button>
+        <button id="discardBtn" class="secondary action" disabled title="Discard one card (no replacement draw; once per turn)"><span class="action-icon">♻</span><span>Drop</span></button>
+        <button id="injectBtn" class="secondary action" aria-pressed="false" title="Extend (inject a Limb into a connected Hand)"><span class="action-icon">⤓</span><span>Extend</span></button>
+        <button id="batchBtn" class="secondary action" aria-pressed="false" title="Plan a sequence of multiple cards"><span class="action-icon">▤</span><span>Plan</span></button>
         <button id="endBtn" class="primary action end-turn" title="End turn (Space, outside focused controls)"><span>End turn</span><span class="action-icon">➜</span></button>
       </div>
     </section>
@@ -127,21 +128,22 @@
 <dialog id="help" class="game-dialog rules-dialog">
   <div class="modal-head"><div><span class="mini-brand">BASE INSTINCTS</span><h2>How to play</h2></div><button id="closeHelp" class="tool" aria-label="Close rules">✕</button></div>
   <div class="rule-tabs" role="tablist" aria-label="Rule categories">
-    <button class="secondary" role="tab" aria-selected="true" data-rule-tab="start">Start &amp; win</button>
+    <button class="secondary" role="tab" aria-selected="true" data-rule-tab="start">Play</button>
     <button class="secondary" role="tab" aria-selected="false" data-rule-tab="connect">Connections</button>
     <button class="secondary" role="tab" aria-selected="false" data-rule-tab="trump">Tire Break</button>
     <button class="secondary" role="tab" aria-selected="false" data-rule-tab="moves">Special moves</button>
   </div>
   <div class="dialog-body rule-body">
     <section role="tabpanel" data-rule-panel="start">
-      <h3>First to two Prizes</h3>
-      <p>Build a continuous limb pipeline from your Avatar. Place a qualifying horizontal Rock, Paper, Scissors or Boxing Glove directly onto the opposing Avatar to capture a Prize. Touching it is not enough.</p>
+      <h3>How to win: earn two stars!</h3>
+      <div class="play-steps"><div><b>1</b><strong>Pick a card</strong><span>Choose a card from your hand.</span></div><div><b>2</b><strong>Tap gold</strong><span>Only glowing spaces fit your card. Turn it if you need to.</span></div><div><b>3</b><strong>Reach the other player</strong><span>Build a trail of arms and finish with a matching hand on their Avatar.</span></div><div><b>4</b><strong>End turn</strong><span>Pass to the next player when you're done.</span></div></div>
+      <p>Place a qualifying sideways Rock, Paper, Scissors or Boxing Glove directly on the other Avatar to get a star. The first to two stars (Prizes) wins.</p>
       <p>Both players start with five cards; Cyan draws one and starts. Draw one at the beginning of each turn. Play any number of legal cards, discard up to one voluntarily, or end your turn. The round winner retains their cards, starts the next round and draws one under standard settings.</p>
       <p>When a draw is needed and the deck is empty, shuffle the discard pile back in. Hands and active field cards stay where they are.</p>
     </section>
     <section role="tabpanel" data-rule-panel="connect" hidden>
       <h3>Follow the connector</h3>
-      <p>Pink uses the printed 0° orientation; Cyan is inverted 180°. Direct Avatar links use the default orientation. All cards are upright; only elbows and horizontal hands may rotate 180°. Straight limbs and vertical hands are fixed.</p>
+      <p>Pink uses the printed 0° orientation; Cyan is inverted 180°. Direct Avatar links use the default orientation. All cards are upright; only elbows and horizontal hands may rotate 180°. Straight limbs and vertical hands are fixed. Match upper edge to upper and lower edge to lower. A vertical Hand connects only at its printed wrist.</p>
       <p>Match orthogonal edges along an unbroken allied limb path. Horizontal limbs carry a horizontal lane; vertical limbs carry a vertical lane. Elbows redirect and can link to another elbow. A rotated elbow can feed a matching rotated horizontal hand; an unrotated elbow cannot feed a sideways hand. Hands terminate paths.</p>
       <p>The central deck and rear tiles are reserved. A qualifying limb link to the deck grants a bonus draw immediately and on later connected turns.</p>
     </section>
@@ -154,7 +156,7 @@
       <h3>Inject and build sequences</h3>
       <p>Inject a correctly oriented Limb between a connected Limb and its terminal Hand. Advance the Hand one cell without rotating it, observing occupancy and trumping rules. Injection cannot score by shifting onto an Avatar.</p>
       <p>Sequence mode queues two to eight cards, previews numbered legal routes and commits a selected route atomically. A scoring placement must be the final queued step.</p>
-      <p>Registration dots are visual tuning marks only. Use Fit to see the entire field, zoom for precision and the hand arrows for larger hands.</p>
+      <p>The Guide shows true engine connectors in green. Red dots are visual tuning marks only. Use Fit to see the entire field, zoom for precision and the hand arrows for larger hands.</p>
     </section>
     <a href="./rulebook.html" target="_blank" rel="noopener" class="full-rulebook-link">Read the complete official digital rulebook ↗</a>
   </div>
@@ -167,6 +169,8 @@
     <button id="menuRestart" class="secondary">Restart</button>
     <button id="menuSave" class="secondary">Save</button>
     <button id="menuLoad" class="secondary">Load</button>
+    <button id="menuProfile" class="secondary">Profile</button>
+    <button id="menuCollection" class="secondary">Collection</button>
     <button id="menuSettings" class="secondary">Settings</button>
     <button id="menuQuit" class="secondary">Quit</button>
   </div>

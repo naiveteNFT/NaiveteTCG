@@ -13,3 +13,14 @@
 .reg-dot{width:clamp(3px,1vw,9px);height:clamp(3px,1vw,9px)}
 .reg-edit .reg-dot{width:clamp(6px,2vw,12px);height:clamp(6px,2vw,12px)}
 @media(max-width:680px){.reg-controls #regPanelBtn{min-height:29px;min-width:27px;padding:4px 5px}}
+/* Immutable engine pins are independent of visual calibration and rotate with
+   the actual connector geometry rather than the editable registration mask. */
+.reg-engine-pins{display:none;position:absolute;inset:8px;z-index:10;pointer-events:none}
+.reg-visible .reg-engine-pins{display:block}
+.reg-engine-pin{position:absolute;left:var(--pin-x);top:var(--pin-y);transform:translate(-50%,-50%);width:clamp(8px,1.2vw,16px);height:clamp(8px,1.2vw,16px);display:grid;place-items:center;font-style:normal;font-size:clamp(5px,.7vw,9px);font-weight:900;color:#123a2a;background:#9dffad;border:1px solid #123a2a;border-radius:50%;box-shadow:0 0 0 1px #fff9}
+.reg-edit .reg-engine-pins{opacity:.6}
+.registration-panel{width:min(285px,88vw);max-height:70dvh;overflow:auto}
+.registration-panel textarea{width:100%;resize:vertical;max-height:150px;min-height:45px;font:10px monospace;white-space:pre;background:#0d202c;color:#a8f7c5;border:1px solid #6c9aaf;border-radius:7px}
+.registration-panel .reg-help{opacity:1}
+.reg-overlay{inset:8px}
+@media(max-width:680px){.reg-overlay,.reg-engine-pins{inset:5px}}

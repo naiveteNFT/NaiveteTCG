@@ -1,4 +1,4 @@
-import {AVATARS,coord,same,connectors,effectiveRotation,defaultFlip,canRotate,isRotated,createGame,tileAt,legalCells,sceneBounds,occupiedBounds,play,endTurn,discardCard,placementHint,injectionOptions,injectCard,planSequence,playSequence} from './engine.js';
+import {AVATARS,coord,same,connectors,registrationPins,inspectPlacement,effectiveRotation,defaultFlip,canRotate,isRotated,createGame,tileAt,legalCells,sceneBounds,occupiedBounds,play,endTurn,discardCard,placementHint,injectionOptions,injectCard,planSequence,playSequence} from './engine.js';
 import {fitBoardViewport,handViewport,handPageInfo} from './viewport.js';
 
 const $=id=>document.getElementById(id);
@@ -11,8 +11,8 @@ let art={},cardBacks={},logClearedAt=null,previousHands=null;
 const canAct=()=>!!state&&!state.over&&window.NaiveteGame?.canInteract?.()!==false;
 const rotationLabel=(card,p,f)=>locked(card)?'FIXED':isRotated({...card,owner:p,flip:f})?'↻ 180°':'↻ 0°';
 function vector(c){
- const points=[[30,0],[60,40],[30,80],[0,40]];
- return `<svg viewBox="0 0 60 80" aria-hidden="true"><circle cx="30" cy="40" r="9" fill="#ffda76" stroke="#182532" stroke-width="2"/>${connectors(c).map(d=>`<path d="M30 40 L${points[d][0]} ${points[d][1]}" stroke="#f6d276" stroke-width="10" stroke-linecap="round"/>`).join('')}<circle cx="30" cy="40" r="5" fill="#fff3c1"/></svg>`;
+ const points=registrationPins(c);
+ return `<svg viewBox="0 0 60 80" aria-hidden="true"><circle cx="30" cy="40" r="9" fill="#ffda76" stroke="#182532" stroke-width="2"/>${points.map(pin=>`<path d="M30 40 L${pin.x*.6} ${pin.y*.8}" stroke="#f6d276" stroke-width="10" stroke-linecap="round"/>`).join('')}<circle cx="30" cy="40" r="5" fill="#fff3c1"/></svg>`;
 }
 function assetPath(c){
  const key=c.type==='avatar'?`avatar-p${c.owner+1}`:c.type==='deck'?'deck':c.name.toLowerCase().replaceAll(' ','-');
@@ -23,7 +23,7 @@ function artwork(c){
  const path=c.type==='deck'?(cardBacks.cyan||assetPath(c)):assetPath(c);
  return path?`<img class="card-art" src="${path}" alt="" draggable="false" style="transform:rotate(${effectiveRotation(c)*90}deg)" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="art-fallback" hidden>${vector(c)}</span>`:vector(c);
 }
-function registration(c){return window.NaiveteRegistration?.overlay(c,effectiveRotation(c))||''}
+function registration(c){return window.NaiveteRegistration?.overlay(c,effectiveRotation(c),registrationPins(c))||''}
 function status(text){$('message').textContent=text;$('message').title=text}
 function renderMatch(){
  const p=state.turn;
@@ -81,6 +81,8 @@ function renderBoard(card){
  const destinations=mode==='inject'?injections.map(v=>[v.toX,v.toY]):[];
  const destinationKeys=new Set(destinations.map(v=>coord(...v)));
  const candidates=route.length?route.map(v=>[v.x,v.y]):[...positions,...destinations];
+ const diagnostic=!!window.NaiveteRegistration?.active?.();
+ if(diagnostic&&card&&mode==='normal'){for(const [x,y] of [...AVATARS,...Object.keys(state.board).map(k=>k.split(',').map(Number))])for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]])candidates.push([x+dx,y+dy])}
  const bounds=sceneBounds(state,candidates),occupied=occupiedBounds(state);
  boardSize={cols:bounds.maxX-bounds.minX+1,rows:bounds.maxY-bounds.minY+1};
  board.style.gridTemplateColumns=`repeat(${boardSize.cols},var(--tile-w))`;
@@ -105,12 +107,16 @@ function renderBoard(card){
    const top=c.type==='avatar'?`P${c.owner+1}`:c.type==='deck'?`DECK · ${state.deck.length}`:c.type.toUpperCase();
    cell.innerHTML=`<div class="tile ${cls}">${artwork(c)}${registration(c)}<span class="tile-head">${top}</span><span class="tile-foot">${c.name}</span></div>`;
   }
-  if(step>=0&&!c){const planned=route[step],preview=state.hands[p][planned.index];if(preview)cell.innerHTML=`<div class="tile planned-card owner${p}">${artwork({...preview,owner:p,flip:planned.flip})}<span class="tile-foot">${preview.name}</span></div>`;}
+  if(step>=0&&!c){const planned=route[step],preview=state.hands[p][planned.index];if(preview)cell.innerHTML=`<div class="tile planned-card owner${p}">${artwork({...preview,owner:p,flip:planned.flip})}${registration({...preview,owner:p,flip:planned.flip})}<span class="tile-foot">${preview.name}</span></div>`;}
   if(allowed){
    cell.tabIndex=0;
-   const action=()=>mode==='inject'?injectAt(x,y):placeCard(x,y);
+   const action=()=>{if(diagnostic&&card&&mode==='normal')window.NaiveteRegistration?.report?.(inspectPlacement(state,p,card,x,y,flip));return mode==='inject'?injectAt(x,y):placeCard(x,y)};
    cell.addEventListener('click',action);
    cell.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}});
+  }else if(diagnostic&&card&&mode==='normal'){
+   cell.classList.add('diagnostic-target');cell.tabIndex=0;
+   const inspect=()=>{const trace=inspectPlacement(state,p,card,x,y,flip);window.NaiveteRegistration?.report?.(trace);status('Check: '+trace.reason)};
+   cell.addEventListener('click',inspect);cell.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect()}});
   }
   fragment.append(cell);
  }
@@ -169,7 +175,7 @@ function renderHand(followSelection=false){
 function renderActions(card,legalCount){
  const interactive=canAct(),p=state.turn;
  const batch=mode==='batch',inject=mode==='inject';
- $('floatingDock').dataset.mode=mode;$('modeChip').textContent=batch?'SEQUENCE':inject?'INJECT':'PLACE';
+ $('floatingDock').dataset.mode=mode;$('modeChip').textContent=batch?'PLAN':inject?'EXTEND':'PLAY';
  $('sequenceControls').hidden=!batch&&!inject;
  const queueNames=queue.map((q,i)=>`${i+1}. ${state.hands[p][q.index]?.name||'?'}${isRotated({...state.hands[p][q.index],owner:p,flip:q.flip})?' ↻':''}`);
  $('modeLabel').textContent=batch?`${queue.length}/8 queued${plans.length?' · Route '+(planIndex+1)+'/'+plans.length:''}`:'Injection mode · choose a Limb';
@@ -194,14 +200,12 @@ function renderActions(card,legalCount){
  $('discardBtn').disabled=!interactive||!card||batch||state.discardsThisTurn>=1;
  $('endBtn').disabled=!interactive;
  if(state.over)status('Match complete! Two Prizes captured. Play again from the field or menu.');
- else if(!interactive)status('Computer is playing. Open the menu, rules or activity to pause.');
- else if(batch)status(plans.length?`Route ${planIndex+1}/${plans.length} · Numbered tiles show the order. Play route to commit.`:'Select 2–8 cards in order. Tap queued cards again to remove them.');
- else if(inject)status(card?`${legalCount} injection target${legalCount===1?'':'s'} for ${card.name}. Tap a gold existing Hand tile.`:'Select a Limb, then choose a highlighted terminal Hand.');
+ else if(!interactive)status('Computer is playing… Your turn is coming!');
+ else if(batch)status(plans.length?`Plan ${planIndex+1}/${plans.length} · Tap Play route to play these cards!`:'Pick 2–8 cards in order, then tap Preview.');
+ else if(inject)status(card?legalCount?'Tap a glowing hand to extend it!':'No space to extend. Try another card.':'Pick an arm card to extend a hand.');
  else if(card){
-  const [ax,ay]=AVATARS[p];
-  const reason=legalCount?'Tap a gold tile to place, or a star to score.':placementHint(state,p,card,ax+1,ay,flip);
-  status(`${card.name} · ${rotationLabel(card,p,flip)} · ${legalCount} legal. ${reason}`);
- }else status('Select a card. Gold = legal placement · ★ = Prize target.');
+  status(legalCount?'Tap a gold spot to play your card! ★ captures a Prize.':locked(card)?'No match for this card yet. Pick another card.':'No match yet. Tap Turn or pick another card.');
+ }else status('Pick a card! Then tap a glowing gold spot.');
 }
 function renderLog(){
  const end=logClearedAt===null?25:state.events.includes(logClearedAt)?Math.min(25,state.events.indexOf(logClearedAt)):25;
@@ -242,8 +246,10 @@ function advanceHand(delta){
  handPage+=delta;renderHand();
  window.NaiveteRegistration?.refresh?.();
 }
-$('pinkAvatar').onchange=()=>render();
-$('startingHand').onchange=$('drawMode').onchange=()=>render();
+function preferenceChanged(ui){window.dispatchEvent(new CustomEvent('naivete:preferences',{detail:ui}));render()}
+$('pinkAvatar').onchange=()=>preferenceChanged({pinkAvatar:$('pinkAvatar').value});
+$('startingHand').onchange=()=>preferenceChanged({handSize:Number($('startingHand').value)});
+$('drawMode').onchange=()=>preferenceChanged({drawPerTurn:Number($('drawMode').value)});
 $('discardBtn').onclick=()=>{if(canAct()&&mode!=='batch'&&selected>=0&&discardCard(state,selected)){selected=-1;flip=0;render()}};
 $('rotateBtn').onclick=rotateSelection;
 $('endBtn').onclick=()=>{if(canAct()&&endTurn(state))clearMode()};
@@ -272,7 +278,7 @@ document.addEventListener('keydown',e=>{
 function setupCamera(){
  const sc=$('boardScroll');let drag=null;
  sc.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('.legal,.reg-dot'))return;
+  if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('.legal,.reg-dot,.diagnostic-target'))return;
   if(sc.scrollWidth<=sc.clientWidth&&sc.scrollHeight<=sc.clientHeight)return;
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:sc.scrollLeft,top:sc.scrollTop};
   sc.setPointerCapture(e.pointerId);sc.classList.add('panning');e.preventDefault();
@@ -332,4 +338,5 @@ window.NaiveteGame={
  applySettings:cfg=>{if(cfg.handSize!=null)$('startingHand').value=String(cfg.handSize);if(cfg.drawPerTurn!=null)$('drawMode').value=String(cfg.drawPerTurn);if(cfg.pinkAvatar!=null)$('pinkAvatar').value=String(cfg.pinkAvatar);render()},
  clearSelection:clearMode,render
 };
+window.addEventListener('naivete:registration',()=>render());
 window.dispatchEvent(new Event('naivete:ready'));

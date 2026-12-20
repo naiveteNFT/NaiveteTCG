@@ -1,11 +1,11 @@
 # NAÏVETÉ: BASE INSTINCTS
-## Official Game Rulebook — Version 2.1, Digital Arena Edition
+## Official Game Rulebook — Version 2.2, Digital Play & Collect Edition
 
 *A vibrant expression of digital imperfection.*
 
 **Imperfection is our protocol.**
 
-This edition reconciles the supplied Official Game Rulebook v2.0 with the Card Connection Map (Pink/P2 default orientation) and the v2.7.4 browser game. The digital arena uses the v2.7.3 repaired connection engine. The design of the original cards and standard match is retained.
+This edition reconciles the supplied Official Game Rulebook v2.0 with the Card Connection Map (Pink/P2 default orientation) and the v2.7.6 browser game. The digital arena validates printed connector sides and heights. The design of the original cards and standard match is retained.
 
 ## 1. Game overview
 
@@ -103,9 +103,9 @@ The Card Connection Map uses Pink (P2) as its default reference. Cyan mirrors it
 | Right Elbow | North and west |
 | Left horizontal Hand | East-facing input |
 | Right horizontal Hand | West-facing input |
-| Vertical Hand | Fixed north/south lane; terminal |
+| Vertical Hand | South-facing printed wrist; terminal (Cyan: north) |
 
-A manual 180° rotation moves a rotatable card's edges to their opposite directions. The vertical terminal profile recognizes the north/south lane; it never functions as a pass-through limb.
+A manual 180° rotation moves a rotatable card's edges to their opposite directions. Pink's fixed vertical Hand has one south-facing wrist; Cyan's wrist faces north. Neither has a second connector or passes a connection onward. Pink's default lateral connector is lower; Cyan's is upper. A 180° turn reverses both its side and height. Two lateral connector points must meet at the same height.
 
 ### 5.3 Direct Avatar links
 
@@ -126,7 +126,7 @@ Every placement must have a matching orthogonal edge from an accessible allied L
 | Rotated Elbow | The elbow options plus an aligned rotated horizontal Hand on its lateral lane |
 | Any Hand | None; Hands are terminal |
 
-A horizontal Hand that is not rotated cannot receive directly from an elbow. A rotated horizontal Hand can receive from a matching rotated elbow or a qualified horizontal limb. Vertical Hands cannot feed sideways Hands. Diagonal adjacency is never a connection.
+A horizontal Hand that is not rotated cannot receive directly from an elbow. A rotated horizontal Hand can receive from a matching rotated elbow; a fixed horizontal Arm cannot feed a rotated hand at the opposite edge height. A fixed horizontal Arm feeds an aligned default-oriented horizontal Hand. Vertical Hands cannot feed sideways Hands. Diagonal adjacency is never a connection.
 
 For example, a Pink route can begin with Right Elbow on the east side, continue north through Vertical Arm, turn toward Cyan with a rotated Left Elbow, and finish by overlapping Cyan with a correctly rotated Right Hand. The mirror works for Cyan. Card orientation and edge alignment must still qualify at every placement.
 
@@ -211,7 +211,7 @@ Play route commits the entire selected sequence only after revalidating every st
 
 ### 11.3 Visual registration overlay
 
-The optional registration guide overlays six regions (2 × 3) and ten edge marks on each card. Tune dots adjusts visual marks in this browser. Reset dots clears those adjustments. These marks do not affect legal placements, scoring, AI or save-game rules.
+The optional Guide overlays the original six regions (2 × 3) and ten editable edge marks (red when active). Green pins are read-only game connector sides and upper/lower/center lanes. With Guide on, pick a card and tap a square to see whether the move fits; the detailed diagnostic is available in the Guide panel. Tune dots adjusts visual marks in this browser, and Reset dots clears those adjustments. Tuning never affects legal placements, scoring, AI or save-game rules.
 
 ## 12. Capturing a Prize and round reset
 
@@ -249,13 +249,25 @@ Tabletop variants may be agreed before play, including a single-round victory (o
 | Drag / arrow keys | Pan the enlarged field (focus field for arrow keys) |
 | End turn | Pass to the opponent |
 | Escape | Cancel placement mode or close an open dialog |
-| Dots | Registration toggle, tune and reset |
+| Guide | Engine pins, placement diagnostics, visual dot tune and reset |
 | Info / Log / Rules | Match settings, activity and rule reference |
 | Menu | New match, restart, save, load, settings and quit |
 
 The arena is designed for a single viewport; the expandable board has its own pan/zoom surface and the hand is paginated. Longer documentation and saved-slot lists use contained dialogs.
 
 Local PvP, Player vs Computer and Computer vs Computer modes are available. Local named saves, JSON export/import and autosave preserve the match on the same browser origin. The game does not require online accounts or multiplayer networking.
+
+### Player profile and XP (browser-only feature)
+
+The v2.7.6 player profile stores your display name, preferences, statistics,
+and XP on the same browser origin. Choose Cyan or Pink as your profile side
+when starting a human match. A completed eligible match gives 25 XP, plus
+25 XP per Prize captured by that side, plus 50 XP for winning. Every 100 XP
+increases the profile level by one. Computer-only, imported and legacy
+matches give no XP; locally saved replays can receive credit only once per
+match ID. Progression does not alter card legality, round structure, Prize
+requirements or gameplay. This is an optional digital feature, not a tabletop
+rule or online ranking.
 
 ## 15. Quick reference
 

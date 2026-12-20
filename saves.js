@@ -38,7 +38,7 @@ export function validateSave(data){
  if(seen.size!==canonical.size)throw Error('Card conservation check failed (expected 48 distinct cards).');
  const removed=discardBrokenLinks(state);
  state.connected=[reachable(state,0).deck,reachable(state,1).deck];
- if(data.version===1)note(state,'Legacy save loaded using the v2.7.3 connection map. Invalid links moved to discard: '+removed.length+'.');
+ if(data.version===1||removed.length)note(state,(data.version===1?'Legacy save loaded. ':'')+'Save checked against v2.7.6 connector orientation. Invalid links moved to discard: '+removed.length+'.');
  if(state.over){state.discard.push(...Object.values(state.board));state.board={};state.connected=[false,false];}
  const ui=object(data.ui)?data.ui:{};
  return {version:2,state,config:normalizeConfig(data.config),ui:{
