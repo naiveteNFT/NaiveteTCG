@@ -47,9 +47,9 @@ function tinyCard(c,x,y,s,color,front,tilt,scale=1){
 }
 // Draw into a transparent canvas below the actual playable grid and dock.
 // Coordinates scale exactly with the stretched underlying illustration.
-export function drawScene(c,s,w,h){
+export function drawScene(c,s,w,h,clear=true){
  if(!w||!h)return;
- c.clearRect(0,0,w,h);
+ if(clear)c.clearRect(0,0,w,h);
  const size=clamp(Math.min(w,h)*.063,13,39);
  const toScreen=p=>({x:p.x/ART_WIDTH*w,y:p.y/ART_HEIGHT*h});
  for(let i=0;i<s.tokens.length;i++){

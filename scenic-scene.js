@@ -67,10 +67,10 @@ export function scenicSnapshot(s){
   positions:s.tokens.map((_,i)=>sceneTokenPosition(s,i))};
 }
 export const AMBIENCE_KEY='naivete:neighborhood-ambience:v1';
-export const DEFAULT_AMBIENCE=Object.freeze({motion:true,sound:false,volume:35});
+export const DEFAULT_AMBIENCE=Object.freeze({motion:true,characters:true,sound:false,volume:35});
 export function normalizeAmbience(value){
  const v=value&&typeof value==='object'?value:{};
- return {motion:typeof v.motion==='boolean'?v.motion:DEFAULT_AMBIENCE.motion,sound:v.sound===true,
+ return {motion:typeof v.motion==='boolean'?v.motion:DEFAULT_AMBIENCE.motion,characters:typeof v.characters==='boolean'?v.characters:DEFAULT_AMBIENCE.characters,sound:v.sound===true,
   volume:typeof v.volume==='number'&&Number.isFinite(v.volume)?clamp(Math.round(v.volume),0,100):DEFAULT_AMBIENCE.volume};
 }
 export function ambienceStore(storage){
@@ -81,3 +81,5 @@ export function ambienceStore(storage){
 }
 export function motionAllowed(prefs,reduced,paused){return prefs.motion&&!reduced&&!paused}
 export function soundAllowed(prefs,ready,paused){return prefs.sound&&ready&&!paused&&prefs.volume>0}
+
+export function charactersAllowed(prefs,reduced,paused){return prefs.characters&&!reduced&&!paused}

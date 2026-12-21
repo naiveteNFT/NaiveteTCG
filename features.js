@@ -157,6 +157,7 @@ if(menuPage==='settings'){
   };
   root.append(
    field('Background pieces',[['on','Animated'],['off','Still']],ambient.motion?'on':'off',v=>update({motion:v==='on'})),
+   field('Neighborhood characters',[['on','Animated'],['off','Hidden']],ambient.characters?'on':'off',v=>update({characters:v==='on'})),
    field('Playground sound',[['off','Muted'],['on','Enabled']],ambient.sound?'on':'off',v=>update({sound:v==='on'},v==='on')),
    field('Ambience volume',[['0','0%'],['20','20%'],['35','35%'],['50','50%'],['75','75%'],['100','100%']],String(ambient.volume),v=>update({volume:Number(v)})),
    line('Background motion respects system reduced-motion. Sound is simulated, starts only after a sound control tap, and pauses in menus. Background preferences are saved separately in this browser.')

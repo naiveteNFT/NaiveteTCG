@@ -1,6 +1,8 @@
 // Presentation-only controller for the illustrated scene and optional sound.
-import {AMBIENCE_KEY,ambienceStore,normalizeAmbience,makeScene,advanceScene,scenicSnapshot,motionAllowed,soundAllowed} from './scenic-scene.js';
+import {AMBIENCE_KEY,ambienceStore,normalizeAmbience,makeScene,advanceScene,scenicSnapshot,motionAllowed,charactersAllowed,soundAllowed} from './scenic-scene.js';
 import {drawScene} from './scenic-render.js';
+import {makeCast,advanceCast,castSnapshot} from './neighborhood-characters.js';
+import {ATLAS_URL,atlasReady,drawCharacters} from './character-render.js';
 import {createPlaygroundAudio} from './playground-audio.js';
 const button=document.getElementById('ambienceBtn'),canvas=document.getElementById('neighborhoodScene');
 const context=canvas?.getContext('2d');
@@ -9,6 +11,16 @@ const store=ambienceStore({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>loc
 let prefs=store.read(),saved=true,scene=makeScene(Date.now()>>>0),last=0,frame=0,audioError=false,arming=false;
 const audio=createPlaygroundAudio({seed:(Date.now()+129031)>>>0,onStateChange:()=>synchronize()});
 let width=0,height=0;
+const cast=makeCast();
+const atlas=typeof Image==='function'?new Image():null;
+const pawnActive=()=>motionAllowed(prefs,reduced.matches,blocked());
+const castActive=()=>charactersAllowed(prefs,reduced.matches,blocked())&&atlasReady(atlas);
+function render(){
+ if(!context||!width||!height)return;
+ context.clearRect(0,0,width,height);
+ if(prefs.characters)drawCharacters(context,cast,width,height,atlas);
+ if(prefs.motion)drawScene(context,scene,width,height,false);
+}
 const blocked=()=>document.hidden||!document.getElementById('quitScreen').hidden||
  [...document.querySelectorAll('dialog')].some(d=>d.open)||document.body.classList.contains('reg-visible');
 function resize(){
@@ -17,19 +29,24 @@ function resize(){
  if(w!==width||h!==height||canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
   width=w;height=h;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   context.setTransform(dpr,0,0,dpr,0,0);
-  if(motionAllowed(prefs,reduced.matches,blocked()))drawScene(context,scene,width,height);
+  render();
  }
 }
 function paint(now){
  frame=0;
- if(!context||!motionAllowed(prefs,reduced.matches,blocked())){last=0;return}
+ const pawns=pawnActive(),characters=castActive();
+ if(!context||(!pawns&&!characters)){last=0;return}
  if(!last)last=now;
  if(now-last>=32){
-  const oldRolls=scene.rolls,oldDraws=scene.draws;
-  advanceScene(scene,Math.min(now-last,100));last=now;
-  if(scene.rolls!==oldRolls)audio.cue('roll');
-  if(scene.draws!==oldDraws)audio.cue('draw');
-  drawScene(context,scene,width,height);
+  const dt=Math.min(now-last,100);last=now;
+  if(pawns){
+   const oldRolls=scene.rolls,oldDraws=scene.draws;
+   advanceScene(scene,dt);
+   if(scene.rolls!==oldRolls)audio.cue('roll');
+   if(scene.draws!==oldDraws)audio.cue('draw');
+  }
+  if(characters)advanceCast(cast,dt);
+  render();
  }
  frame=requestAnimationFrame(paint);
 }
@@ -47,12 +64,19 @@ function updateButton(){
 }
 function synchronize(){
  const pause=blocked();
- const moving=!!context&&motionAllowed(prefs,reduced.matches,pause);
- if(canvas){canvas.dataset.running=String(moving);canvas.hidden=!prefs.motion||reduced.matches||document.body.classList.contains('reg-visible')}
- if(moving){
-  resize();
+ const moving=!!context&&pawnActive(),charactersMoving=!!context&&castActive();
+ if(canvas){
+  canvas.dataset.running=String(moving);
+  canvas.dataset.charactersRunning=String(charactersMoving);
+  canvas.hidden=!(prefs.motion||(prefs.characters&&atlasReady(atlas)))||reduced.matches||document.body.classList.contains('reg-visible');
+ }
+ if(moving||charactersMoving){
+  resize();render();
   if(!frame){last=0;frame=requestAnimationFrame(paint)}
- }else if(frame){cancelAnimationFrame(frame);frame=0;last=0}
+ }else{
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;last=0;render();
+ }
  audio.setPlaying(soundAllowed(prefs,audio.ready,pause),prefs.volume);
  updateButton();
 }
@@ -79,7 +103,8 @@ window.NaiveteAmbience={
  getPreferences:()=>({...prefs}),
  setPreferences,
  getStatus:()=>({saved,reducedMotion:reduced.matches,paused:blocked(),moving:canvas?.dataset.running==='true',soundPlaying:audio.playing,
-  soundReady:audio.ready,soundSupported:audio.supported,scene:scenicSnapshot(scene)})
+  soundReady:audio.ready,soundSupported:audio.supported,scene:scenicSnapshot(scene),
+  charactersMoving:canvas?.dataset.charactersRunning==='true',charactersReady:atlasReady(atlas),cast:castSnapshot(cast)})
 };
 const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{resize();synchronize()}):null;
 if(canvas)observer?.observe(canvas.parentElement);
@@ -94,4 +119,9 @@ window.addEventListener('naivete:pause',synchronize);
 reduced.addEventListener?.('change',synchronize);
 window.addEventListener('pagehide',()=>{if(frame){cancelAnimationFrame(frame);frame=0}last=0;audio.setPlaying(false,prefs.volume)});
 window.addEventListener('pageshow',synchronize);
+if(atlas){
+ atlas.addEventListener('load',synchronize);
+ atlas.addEventListener('error',synchronize);
+ atlas.src=ATLAS_URL;
+}
 resize();synchronize();
