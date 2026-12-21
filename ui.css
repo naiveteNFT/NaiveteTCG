@@ -211,3 +211,159 @@ progress::-moz-progress-bar{background:var(--gold)}
 @media(max-width:360px){.play-steps{grid-template-columns:1fr}}
 @media(max-height:550px) and (max-width:679px) and (min-width:560px){.hand-actions .end-turn .action-icon{display:none}.hand-actions .end-turn{font-size:9px}}
 .cell.preview-only.capture-target::after{content:"★ " attr(data-step);color:#ffe378}
+
+/* v2.7.7 Center Stage. One continuous playing mat, no opaque hand tray.
+ * The deck/field and floating dock share the mat's background, but use
+ * nonoverlapping auto-sized grid areas so the hand never blocks a move. */
+.game-shell{
+ grid-template-rows:auto minmax(0,1fr);gap:7px;
+ background:radial-gradient(ellipse at 10% 0%,#185662 0%,transparent 40%),radial-gradient(ellipse at 95% 100%,#673451 0%,transparent 44%),#162433;
+}
+.topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:0;min-height:0;align-items:center}
+.topbar .brand{grid-row:1;grid-column:1;justify-self:start}
+.topbar .header-actions{grid-row:1;grid-column:2;justify-self:end}
+.topbar .match-strip{grid-row:2;grid-column:1/-1;width:100%}
+.topbar .brand h1{font-size:clamp(25px,3vw,35px)}
+.topbar .header-actions button{min-height:34px;border-radius:9px}
+.topbar .player-hud{border-radius:10px;padding:4px 7px;gap:6px}
+.topbar .portrait{width:32px;height:42px;border-radius:6px}
+.topbar .player-name{font-size:clamp(13px,1.6vw,20px)}
+.topbar .player-details{gap:2px}
+.topbar .player-hand{font-size:9px}
+.topbar .score{font-size:clamp(17px,2vw,27px)}
+.topbar .match-center{padding:3px 6px;gap:3px;border-radius:10px}
+.topbar .turn-label{font-size:clamp(12px,1.4vw,19px)}
+.topbar .resource b{font-size:12px}
+.topbar .resource span{font-size:8px}
+.layout{display:block;min-width:0;min-height:0;overflow:hidden}
+.arena{height:100%;grid-template-rows:auto minmax(0,1fr);gap:5px}
+.arena-top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:5px;position:relative;z-index:12;min-height:0}
+.arena-top .status-rail{min-width:0;min-height:30px;max-height:38px;line-height:1.15;font-size:clamp(11px,1vw,14px);padding:4px 6px;border:0;background:transparent;box-shadow:none;color:#eaf9f9;text-shadow:0 1px 3px #10222d}
+.arena-top .field-meta{font-size:10px}
+.board-stage{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+ position:relative;padding:0;isolation:isolate;gap:0;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 45%,#345f68 0%,#254650 40%,#162e3b 100%);
+ border:1px solid #547d88;border-radius:14px;
+ box-shadow:inset 0 0 48px #08131c38;
+}
+.board-stage::before{opacity:.5;mask-image:none}
+.board-stage::after{background:linear-gradient(145deg,#55e7ed12,transparent 28%,transparent 70%,#ff70ae12)}
+.boardscroll{
+ position:relative;inset:auto;grid-column:1;grid-row:1;min-width:0;min-height:0;overflow:hidden;display:flex;
+ justify-content:center;align-items:center;touch-action:manipulation;z-index:1;
+}
+.board{margin:0;padding:var(--board-padding,8px);min-width:0;min-height:0}
+.board-edge-label{display:none}
+.cell:not(.occupied):not(.legal):not(.diagnostic-target):not(.injection-preview){background:transparent;border-color:transparent}
+.board[data-micro="true"] .cell,.board[data-micro="true"] .tile{border:0;box-shadow:none;border-radius:0;min-width:0;min-height:0;overflow:hidden}
+.board[data-micro="true"] :is(.tile-head,.tile-foot,.reg-overlay,.reg-engine-pins){display:none}
+.board[data-micro="true"] .cell.legal{background:var(--gold);outline:0}
+.board[data-micro="true"] .cell::after{display:none}
+.hand-panel{
+ --card-h:clamp(76px,13dvh,126px);
+ grid-column:1;grid-row:2;position:relative;z-index:4;
+ align-self:end;justify-self:center;width:min(100%,1000px);max-width:100%;min-height:0;
+ display:grid;grid-template-rows:auto auto auto auto;gap:3px;
+ padding:2px 9px 7px;
+ background:transparent;border:0;border-radius:0;box-shadow:none;
+ pointer-events:none;
+}
+.hand-panel .hand-top{width:100%;padding:0 2px;color:#f4fafa;text-shadow:0 2px 4px #0b1922}
+.hand-panel :is(.hand-pages button,.card,.hand-actions button,.sequence-controls button){pointer-events:auto}
+.hand-panel .hand-window{height:calc(var(--card-h) + 8px);min-height:0;background:transparent}
+.hand-panel .hand-actions{width:min(100%,660px);justify-self:center}
+.hand-panel .action{min-height:37px;padding:6px 7px;border-radius:10px;box-shadow:0 2px 5px #06151d80}
+.hand-panel .hand-actions .secondary{background:#163343d9;border-color:#7f9aa4}
+.hand-panel .hand-actions .secondary.active-mode{background:#5f542be8;color:var(--gold);border-color:var(--gold)}
+.hand-panel .hand-actions .end-turn{background:#ffe378;border-color:#251c10}
+.hand-panel .mode-chip{background:#10263270}
+.hand-panel .sequence-controls{background:#162b38b5;border-color:#9d926754;padding:3px;gap:4px}
+.hand-panel .queue-summary{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;flex-basis:100%;gap:3px}
+.hand-panel .queue-chip{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hand-panel .empty-hand{color:#ecf5f6;background:transparent}
+.hand-panel .card{box-shadow:0 3px 8px #081820b5}
+.hand-panel .card.selected{box-shadow:0 0 0 2px var(--gold),0 4px 14px #101721cc}
+.match-result{z-index:8}
+@media(min-width:1200px){
+ .topbar{grid-template-columns:auto minmax(0,1fr) auto;gap:12px}
+ .topbar .brand{grid-column:1}
+ .topbar .match-strip{grid-row:1;grid-column:2;grid-template-columns:minmax(100px,1fr) minmax(190px,.95fr) minmax(100px,1fr);gap:6px}
+ .topbar .header-actions{grid-column:3}
+ .topbar .brand{flex-direction:column;align-items:flex-start;gap:3px}
+ .topbar .brand .subtitle{font-size:9px;padding:2px 5px}
+ .topbar .save-status{display:none}
+ .topbar .header-profile-name{display:none}
+}
+@media(max-width:940px){
+ .arena-top{grid-template-columns:auto minmax(0,1fr) auto}
+ .arena-top .field-meta{display:none}
+}
+@media(max-width:680px){
+ .game-shell{gap:5px}
+ .topbar{gap:4px}
+ .topbar .brand h1{font-size:clamp(23px,6.4vw,30px)}
+ .topbar .header-actions button{min-height:32px}
+ .topbar .portrait{width:25px;height:34px}
+ .topbar .player-hud{gap:3px;padding:3px 4px}
+ .topbar .score{font-size:16px}
+ .topbar .player-hand{font-size:8px}
+ .topbar .turn-label{font-size:11px}
+ .topbar .resource span{font-size:7px}
+ .topbar .resource b{font-size:10px}
+ .arena-top{grid-template-columns:auto minmax(0,1fr) auto;gap:3px}
+ .arena-top .view-tools{grid-column:1;grid-row:1}
+ .arena-top .utility-tools{grid-column:3;grid-row:1;justify-self:end}
+ .arena-top .status-rail{grid-column:1/-1;grid-row:2;min-height:25px;max-height:34px;font-size:11px;padding:2px}
+ .hand-panel{--card-h:clamp(74px,12.5dvh,118px);padding:2px 5px 5px;gap:3px}
+ .hand-panel .action{min-height:42px;padding:4px 2px;font-size:10px}
+ .hand-panel .queue-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-height:550px) and (min-width:560px){
+ .game-shell{gap:4px}
+ .topbar{gap:3px;grid-template-columns:auto minmax(0,1fr) auto}
+ .topbar .brand{grid-column:1;grid-row:1}
+ .topbar .brand h1{font-size:clamp(21px,3vw,29px)}
+ .topbar .brand .subtitle,.topbar .header-profile-name,.topbar .player-index,.topbar .save-status,.topbar .header-label{display:none}
+ .topbar .header-actions{grid-column:3;grid-row:1;gap:3px}
+ .topbar .header-actions button{min-height:29px;padding:3px 5px;font-size:10px;gap:3px}
+ /* Compact landscape: keep both players/readouts in a second short row
+    when the three-column header would squeeze their labels. */
+ .topbar .match-strip{grid-column:1/-1;grid-row:2;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr);gap:4px}
+ .topbar .portrait{height:30px;width:23px}
+ .topbar .player-hud{padding:2px 4px;gap:4px}
+ .topbar .player-hand{display:none}
+ .topbar .player-name{font-size:13px}
+ .topbar .score{font-size:17px}
+ .topbar .match-center{padding:2px 3px;gap:1px}
+ .topbar .turn-label{font-size:12px}
+ .topbar .resources{display:flex;gap:3px}
+ .topbar .resource{flex-direction:row;gap:3px;padding:1px 2px}
+ .topbar .resource span{font-size:7px}
+ .topbar .resource b{font-size:10px}
+ .arena{gap:3px}
+ .arena-top{grid-template-columns:auto minmax(0,1fr) auto;gap:3px}
+ .arena-top .status-rail{grid-column:2;grid-row:1;font-size:10px;min-height:25px;max-height:32px}
+ .arena-top .field-meta{display:none}
+ .board-stage{grid-template-columns:minmax(0,1fr) minmax(215px,34%);grid-template-rows:minmax(0,1fr);border-radius:10px}
+ .boardscroll{grid-column:1;grid-row:1}
+ .hand-panel{--card-h:clamp(65px,22dvh,122px);grid-row:1;grid-column:2;align-self:stretch;width:100%;height:100%;grid-template-rows:auto minmax(0,1fr) auto auto;gap:3px;padding:4px 5px}
+ .hand-panel .hand-window{height:100%;align-self:stretch}
+ .hand-panel .hand-actions{width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ .hand-panel .action{min-height:32px;padding:3px 1px;font-size:9px;flex-direction:column;gap:1px;line-height:1.1}
+ .hand-panel .action-icon{display:inline;font-size:13px}
+ .hand-panel .end-turn{grid-column:auto}
+ .hand-panel .end-turn .action-icon{display:none}
+ .hand-panel .queue-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .hand-panel .sequence-controls .compact{padding:3px 2px;min-height:23px;font-size:9px}
+}
+@media(max-height:660px) and (max-width:559px){
+ .game-shell{gap:4px}
+ .hand-panel{--card-h:clamp(59px,12dvh,82px)}
+ .hand-panel .action{min-height:36px}
+ .hand-panel .sequence-controls .compact{font-size:9px;min-height:24px}
+ .hand-panel .hand-pages .tool{min-height:23px}
+ .arena-top .status-rail{min-height:22px;max-height:29px}
+}
+.layout{overflow:visible}
+.arena-top .registration-panel{max-height:min(70dvh,calc(100dvh - 120px))}

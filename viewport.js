@@ -2,19 +2,23 @@
 const finite=(value,fallback)=>Number.isFinite(value)?value:fallback;
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 export const CARD_ASPECT=750/550;
+export const MIN_BOARD_ZOOM=.65;
+export const MAX_BOARD_ZOOM=1;
+// The playing surface includes the floating dock, but the actual board
+// receives only its clear, unobstructed grid area. Fit is the upper limit:
+// every occupied cell, placement target and route remains inside that area.
 export function fitBoardViewport(width,height,cols,rows,zoom=1){
  width=Math.max(0,finite(width,0));height=Math.max(0,finite(height,0));
  cols=Math.max(1,Math.floor(finite(cols,1)));rows=Math.max(1,Math.floor(finite(rows,1)));
- zoom=clamp(finite(zoom,1),.65,3);
- const padding=16,spacing=.06;
- const fit=Math.min((width-padding)/(cols+spacing*(cols-1)),(height-padding)/(rows*CARD_ASPECT+spacing*(rows-1)),104);
- // At extreme board extents this floor keeps hit targets nonzero; the field
- // remains pannable rather than enlarging the document.
- let fitted=Math.max(6,Math.floor(fit));
- const dims=w=>({tileHeight:Math.max(8,Math.round(w*CARD_ASPECT)),gap:Math.max(1,Math.floor(w*spacing))});
- while(fitted>6){const {tileHeight,gap}=dims(fitted);if(cols*fitted+(cols-1)*gap+padding<=width&&rows*tileHeight+(rows-1)*gap+padding<=height)break;fitted--}
- const tileWidth=Math.max(6,Math.floor(fitted*zoom));
- return {tileWidth,...dims(tileWidth),padding,zoom};
+ zoom=clamp(finite(zoom,1),MIN_BOARD_ZOOM,MAX_BOARD_ZOOM);
+ const spacing=.055,down=n=>Math.floor(Math.max(0,n)*64)/64;
+ // Reserve room for outlines and shadows on normal screens, but keep
+ // an actual fit even for very tiny or temporarily hidden viewports.
+ const padding=down(Math.min(20,width*.1,height*.1));
+ const availableWidth=Math.max(0,width-padding),availableHeight=Math.max(0,height-padding);
+ const maxFit=Math.min(availableWidth/(cols+spacing*(cols-1)),availableHeight/(rows*CARD_ASPECT+spacing*(rows-1)));
+ const tileWidth=down(maxFit*zoom),tileHeight=down(tileWidth*CARD_ASPECT),gap=down(tileWidth*spacing);
+ return {tileWidth,tileHeight,gap,padding,zoom};
 }
 export function handViewport(width,height,desiredHeight,gap=7){
  width=Math.max(1,finite(width,1));height=Math.max(1,finite(height,1));

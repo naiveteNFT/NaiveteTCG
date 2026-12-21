@@ -1,4 +1,4 @@
-# NAÏVETÉ v2.7.6 — GitHub Pages upload
+# NAÏVETÉ v2.7.7 Center Stage — GitHub Pages upload
 
 This directory contains the complete prebuilt static game. No dependency
 installation or build step is needed to publish it.
@@ -9,6 +9,8 @@ installation or build step is needed to publish it.
 3. Commit to the branch that currently publishes your site.
 4. After Pages redeploys, open the game, refresh, and check the title, the
    Profile, Collection, Rules and Guide panels, hand navigation and the board controls.
+   Check that the board stays inside the game window as it expands and the
+   transparent hand dock does not cover placement targets.
 
 If you use a GitHub Actions build instead, use the separate source archive
 and its README. All URLs in this static build are relative to the site root.

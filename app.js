@@ -1,5 +1,5 @@
 import {AVATARS,coord,same,connectors,registrationPins,inspectPlacement,effectiveRotation,defaultFlip,canRotate,isRotated,createGame,tileAt,legalCells,sceneBounds,occupiedBounds,play,endTurn,discardCard,placementHint,injectionOptions,injectCard,planSequence,playSequence} from './engine.js';
-import {fitBoardViewport,handViewport,handPageInfo} from './viewport.js';
+import {fitBoardViewport,handViewport,handPageInfo,MIN_BOARD_ZOOM,MAX_BOARD_ZOOM} from './viewport.js';
 
 const $=id=>document.getElementById(id);
 const packName=p=>p===0?'CYAN':'PINK';
@@ -48,29 +48,23 @@ function renderMatch(){
 }
 function applyCamera(){
  const sc=$('boardScroll'),board=$('board');
- const {tileWidth,tileHeight,gap}=fitBoardViewport(sc.clientWidth,sc.clientHeight,boardSize.cols,boardSize.rows,zoom);
+ const {tileWidth,tileHeight,gap,padding}=fitBoardViewport(sc.clientWidth,sc.clientHeight,boardSize.cols,boardSize.rows,zoom);
  board.style.setProperty('--tile-w',tileWidth+'px');
  board.style.setProperty('--tile-h',tileHeight+'px');
  board.style.setProperty('--tile-gap',gap+'px');
+ board.style.setProperty('--board-padding',padding/2+'px');
+ board.dataset.micro=String(tileWidth<6);
  $('zoomLabel').textContent=Math.round(zoom*100)+'%';
- $('zoomOut').disabled=zoom<=.65;
- $('zoomIn').disabled=zoom>=3;
+ $('zoomOut').disabled=zoom<=MIN_BOARD_ZOOM;
+ $('zoomIn').disabled=zoom>=MAX_BOARD_ZOOM;
 }
 function centerBoard(){
  const sc=$('boardScroll');
- sc.scrollTo({left:Math.max(0,(sc.scrollWidth-sc.clientWidth)/2),top:Math.max(0,(sc.scrollHeight-sc.clientHeight)/2),behavior:'instant'});
+ sc.scrollTo({left:0,top:0,behavior:'instant'});
 }
 function setZoom(n){
- const sc=$('boardScroll'),x=(sc.scrollLeft+sc.clientWidth/2)/Math.max(1,sc.scrollWidth),y=(sc.scrollTop+sc.clientHeight/2)/Math.max(1,sc.scrollHeight);
- zoom=Math.max(.65,Math.min(3,n));applyCamera();
- sc.scrollTo({left:Math.max(0,x*sc.scrollWidth-sc.clientWidth/2),top:Math.max(0,y*sc.scrollHeight-sc.clientHeight/2),behavior:'instant'});
-}
-function revealCell(x,y){
- const sc=$('boardScroll'),el=$('board').querySelector(`[data-x="${x}"][data-y="${y}"]`);
- if(!el)return;
- const a=sc.getBoundingClientRect(),b=el.getBoundingClientRect();
- if(b.left<a.left||b.right>a.right)sc.scrollLeft+=(b.left+b.right-a.left-a.right)/2;
- if(b.top<a.top||b.bottom>a.bottom)sc.scrollTop+=(b.top+b.bottom-a.top-a.bottom)/2;
+ zoom=Math.max(MIN_BOARD_ZOOM,Math.min(MAX_BOARD_ZOOM,n));
+ applyCamera();centerBoard();
 }
 function renderBoard(card){
  const p=state.turn,board=$('board');
@@ -216,18 +210,19 @@ function render(){
  const card=canAct()&&selected>=0?state.hands[state.turn][selected]:null;
  const {legalCount}=renderBoard(card);
  renderActions(card,legalCount);
+ applyCamera();
  renderHand(true);renderLog();checkDrawAnimations();
  window.dispatchEvent(new Event('naivete:render'));
 }
 function injectAt(x,y){
  if(!canAct()||selected<0)return;
  const option=injectionOptions(state,state.turn,state.hands[state.turn][selected],flip).find(o=>o.x===x&&o.y===y);
- if(option&&injectCard(state,selected,option,flip)){selected=-1;flip=0;render();revealCell(option.toX,option.toY)}
+ if(option&&injectCard(state,selected,option,flip)){selected=-1;flip=0;render()}
 }
 function clearMode(){mode='normal';queue=[];plans=[];planIndex=0;selected=-1;flip=0;render()}
 function placeCard(x,y){
  if(!canAct()||selected<0)return;
- if(play(state,selected,x,y,flip)){selected=-1;flip=0;render();revealCell(x,y)}
+ if(play(state,selected,x,y,flip)){selected=-1;flip=0;render()}
 }
 function newMatch(){
  window.dispatchEvent(new Event('naivete:state-reset'));
@@ -276,24 +271,10 @@ document.addEventListener('keydown',e=>{
 });
 
 function setupCamera(){
- const sc=$('boardScroll');let drag=null;
- sc.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('.legal,.reg-dot,.diagnostic-target'))return;
-  if(sc.scrollWidth<=sc.clientWidth&&sc.scrollHeight<=sc.clientHeight)return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:sc.scrollLeft,top:sc.scrollTop};
-  sc.setPointerCapture(e.pointerId);sc.classList.add('panning');e.preventDefault();
- });
- sc.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){sc.scrollLeft=drag.left+drag.x-e.clientX;sc.scrollTop=drag.top+drag.y-e.clientY}});
- const stop=()=>{drag=null;sc.classList.remove('panning')};
- sc.addEventListener('pointerup',stop);sc.addEventListener('pointercancel',stop);sc.addEventListener('lostpointercapture',stop);
- sc.addEventListener('keydown',e=>{
-  if(e.target!==sc)return;
-  const vector={ArrowLeft:[-50,0],ArrowRight:[50,0],ArrowUp:[0,-50],ArrowDown:[0,50]}[e.key];
-  if(vector){e.preventDefault();sc.scrollBy({left:vector[0],top:vector[1]})}
- });
+ const sc=$('boardScroll');
  const observer=new ResizeObserver(entries=>{
   for(const entry of entries){
-   if(entry.target===sc)applyCamera();
+   if(entry.target===sc){applyCamera();centerBoard()}
    else renderHand(true);
   }
   window.NaiveteRegistration?.refresh?.();

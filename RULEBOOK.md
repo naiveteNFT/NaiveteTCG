@@ -245,15 +245,14 @@ Tabletop variants may be agreed before play, including a single-round victory (o
 | Inject | Select a Limb and choose a qualifying terminal Hand target |
 | Sequence | Queue, preview, choose and commit a multi-card route |
 | Hand arrows | View every card in large hands without scrolling |
-| Fit / − / + | Fit entire field, zoom out, zoom in |
-| Drag / arrow keys | Pan the enlarged field (focus field for arrow keys) |
+| Fit / − / + | Fit entire field at largest safe size; reduce scale or restore fit |
 | End turn | Pass to the opponent |
 | Escape | Cancel placement mode or close an open dialog |
 | Guide | Engine pins, placement diagnostics, visual dot tune and reset |
 | Info / Log / Rules | Match settings, activity and rule reference |
 | Menu | New match, restart, save, load, settings and quit |
 
-The arena is designed for a single viewport; the expandable board has its own pan/zoom surface and the hand is paginated. Longer documentation and saved-slot lists use contained dialogs.
+In v2.7.7 Center Stage, the board stays centered and automatically fits the available game window. The transparent hand dock shares the playing mat without covering placement targets. The hand is paginated; longer documentation and saved-slot lists use contained dialogs. Game rules are unchanged from v2.7.6.
 
 Local PvP, Player vs Computer and Computer vs Computer modes are available. Local named saves, JSON export/import and autosave preserve the match on the same browser origin. The game does not require online accounts or multiplayer networking.
 
