@@ -1,0 +1,49 @@
+/* Rarity is presentation only; indicators never intercept grid input. */
+.rarity-common{--rarity-ink:#385e69;--rarity-paper:#e0f1e9;--rarity-edge:#88a6a6}
+.rarity-rare{--rarity-ink:#fff;--rarity-paper:#512791;--rarity-edge:#41e3f2}
+.rarity-legendary{--rarity-ink:#2c193b;--rarity-paper:#ffda5b;--rarity-edge:#ffac42}
+.artifact-art{display:grid;place-items:center;position:relative;isolation:isolate;width:100%;aspect-ratio:1;font-size:inherit;border-radius:13%;overflow:hidden}
+.artifact-illustrated::after{content:"";position:absolute;inset:0;background-image:url("./assets/artifacts/treasure-atlas.png");background-repeat:no-repeat;background-size:400% 300%;background-position:var(--art-x) var(--art-y);border-radius:inherit}
+.rarity-tag{display:inline-block;color:var(--rarity-ink);background:var(--rarity-paper);border:1px solid var(--rarity-edge);font-size:10px;font-weight:950;border-radius:100px;padding:2px 5px;white-space:nowrap;line-height:1.2;text-shadow:none}
+.artifact-marker{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;inset:3%;background:radial-gradient(ellipse,#fffce9e6,transparent 75%);filter:none;text-shadow:0 1px 2px #fff}
+.artifact-marker .artifact-art{width:min(78%,72px,100%);max-height:67%;font-size:min(42px,calc(var(--tile-w) * .55));line-height:1;filter:drop-shadow(0px 2px 1px #39273888)}
+.artifact-marker .rarity-tag{font-size:clamp(5px,calc(var(--tile-w) * .14),13px);padding:1px 2px;max-width:100%;text-overflow:ellipsis;overflow:hidden}
+.artifact-marker.rarity-rare .artifact-art,.artifact-marker.rarity-legendary .artifact-art{border:2px solid var(--rarity-edge);box-shadow:0 0 0 1px #30223d,0 2px 7px #341c47a8;background:#fff4c9}
+.artifact-marker.rarity-legendary{background:radial-gradient(ellipse,#ffdb71cc,transparent 72%)}
+.artifact-cell[data-artifact-rarity="rare"]:not(.legal){outline-color:#603bac}
+.artifact-cell[data-artifact-rarity="legendary"]:not(.legal){outline-color:#a45709;outline-style:solid}
+.artifact-cell.legal{outline-color:#f8d85a}
+.board[data-micro="true"] .rarity-tag{display:none}
+.board[data-micro="true"] .artifact-marker .artifact-art{border-width:0}
+.trophy-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.trophy-overview .trophy-metric{background:#14253b;color:#fff5d8;border:2px solid #76d2da;border-radius:9px;padding:8px 3px;text-align:center;display:grid;gap:2px;min-width:0}
+.trophy-metric b{font-size:clamp(18px,4vw,27px);font-weight:1000}
+.trophy-metric span{font-size:11px;font-weight:800}
+.tier-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tier-progress article{background:var(--rarity-paper);color:var(--rarity-ink);border:2px solid var(--rarity-edge);border-radius:8px;padding:7px;min-width:0;display:grid;gap:4px}
+.tier-progress article strong{font-size:12px;text-align:center}
+.tier-progress article progress{width:100%;height:8px;accent-color:#26a467}
+.tier-progress article small{text-align:center;font-size:10px;font-weight:750}
+.collection-grid[data-trophies="true"]{grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:8px}
+.collection-grid[data-trophies="true"] .collection-card{background:#18293d;border:2px solid var(--rarity-edge);gap:5px;padding:7px 5px;color:#fff6e0;grid-template-rows:auto auto auto auto;position:relative}
+.collection-grid[data-trophies="true"] .collection-card.rarity-legendary{background:linear-gradient(155deg,#533229,#2e203e)}
+.collection-grid[data-trophies="true"] .collection-card.rarity-rare{background:linear-gradient(155deg,#34255e,#172c41)}
+.collection-grid[data-trophies="true"] .collection-card.locked{border-style:dashed}
+.collection-grid[data-trophies="true"] .collection-card.locked .artifact-art{filter:grayscale(.8);opacity:.6}
+.collection-grid[data-trophies="true"] .artifact-art{width:min(94%,90px);aspect-ratio:1;justify-self:center;background:#eedcb9;color:#2c2138;font-size:35px;border:2px solid var(--rarity-edge)}
+.trophy-awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:5px}
+.trophy-awards span{display:grid;gap:3px;min-width:0;padding:5px 3px;font-size:10px;font-weight:800;text-align:center;border:1px solid #e7c160;border-radius:8px;background:#1e3048;color:#fff4cd}
+.trophy-awards span[data-earned="false"]{opacity:.6;border-style:dashed}
+.trophy-awards b{font-size:18px}
+.trophy-legend{font-size:11px;color:#eaf3f4;background:#243949;border-radius:8px;padding:6px}
+.trophy-note{font-size:12px;line-height:1.35}
+@media(max-width:360px){.tier-progress article{padding:4px 2px}.tier-progress article strong{font-size:10px}.collection-grid[data-trophies="true"]{grid-template-columns:repeat(auto-fit,minmax(89px,1fr))}}
+
+/* Card fan contained entirely inside the existing hand-window. Slight
+   rotation and lift do not touch the logical card orientation. The selected
+   card comes to the front; untouched cards keep their individual names/targets. */
+#hand[data-fan="true"]{position:relative;display:block;overflow:hidden;padding:0;isolation:isolate}
+#hand[data-fan="true"] .card{position:absolute;left:calc(50% + var(--fan-x));top:calc(50% + var(--fan-y));transform:translate(-50%,-50%) rotate(var(--fan-angle));z-index:var(--fan-order);transition:transform .12s,box-shadow .12s,border-color .12s}
+#hand[data-fan="true"] .card.selected,#hand[data-fan="true"] .card:focus-visible{z-index:60;transform:translate(-50%,calc(-50% - var(--fan-lift))) rotate(var(--fan-angle));outline-offset:-3px}
+@media(hover:hover){#hand[data-fan="true"] .card:not(:disabled):hover{z-index:61;transform:translate(-50%,calc(-50% - var(--fan-lift))) rotate(var(--fan-angle))}}
+@media(prefers-reduced-motion:reduce){#hand[data-fan="true"] .card{transition:none}}

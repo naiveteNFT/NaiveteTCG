@@ -1,4 +1,5 @@
-import {ARTIFACTS} from './artifacts.js';
+import {ARTIFACTS,RARITIES,trophySummary} from './artifacts.js';
+import {artifactArt,rarityTag} from './artifact-view.js';
 import {trophyCounts} from './profile.js';
 import {endTurn,discardCard} from './engine.js';
 import {chooseMove,applyMove} from './ai.js';
@@ -134,11 +135,48 @@ function renderCollection(root){
   }
   root.append(head,grid)
  }
- const counts=trophyCounts(profile);
+ const counts=trophyCounts(profile),summary=trophySummary(counts);
  const trophyTitle=document.createElement('h3');trophyTitle.className='collection-subtitle';trophyTitle.textContent='Treasure cabinet';
- const cabinet=document.createElement('div');cabinet.className='collection-grid';
- for(const a of ARTIFACTS){const box=document.createElement('div');box.className='collection-card'+(counts[a.id]?'':' locked');const icon=document.createElement('div');icon.className='collection-badge';icon.textContent=a.icon;const name=document.createElement('strong');name.textContent=a.name;const count=document.createElement('small');count.textContent=counts[a.id]?'Collected × '+counts[a.id]:'Not found yet';box.append(icon,name,count);cabinet.append(box)}
- root.append(trophyTitle,line('Finish a local match to save your captured artifacts as trophies. Each match credits once.'),cabinet);
+ const overview=document.createElement('div');overview.className='trophy-overview';
+ for(const [label,value] of [['Types found',summary.unique+'/'+summary.total],['Trophy copies',summary.copies],['Duplicates',summary.duplicates]]){
+  const metric=document.createElement('div');metric.className='trophy-metric';
+  const n=document.createElement('b');n.textContent=String(value);const caption=document.createElement('span');caption.textContent=label;
+  metric.append(n,caption);overview.append(metric);
+ }
+ const tiers=document.createElement('div');tiers.className='tier-progress';
+ for(const r of summary.tiers){
+  const panel=document.createElement('article');panel.className='rarity-'+r.id;panel.dataset.collectionTier=r.id;
+  const title=document.createElement('strong');title.textContent=r.symbol+' '+r.label;
+  const progress=document.createElement('progress');progress.max=r.total;progress.value=r.unique;progress.setAttribute('aria-label',r.label+' collection progress');
+  const count=document.createElement('small');count.textContent=r.unique+'/'+r.total+' found · '+r.copies+' copies';
+  panel.append(title,progress,count);tiers.append(panel);
+ }
+ const awards=document.createElement('div');awards.className='trophy-awards';
+ for(const a of summary.awards){
+  const award=document.createElement('span');award.dataset.earned=String(a.earned);award.dataset.awardId=a.id;
+  const icon=document.createElement('b');icon.textContent=a.earned?a.icon:'🔒';
+  const label=document.createElement('span');label.textContent=a.name;award.append(icon,label);awards.append(award);
+ }
+ const awardTitle=document.createElement('h3');awardTitle.className='collection-subtitle';awardTitle.textContent='Collector milestones';
+ const cabinet=document.createElement('div');cabinet.className='collection-grid';cabinet.dataset.trophies='true';
+ const filterStatus=document.createElement('p');filterStatus.className='trophy-note';filterStatus.setAttribute('aria-live','polite');
+ function populate(filter='all'){
+  const matching=ARTIFACTS.filter(a=>filter==='all'||filter===a.rarity||filter==='owned'&&counts[a.id]||filter==='missing'&&!counts[a.id]);
+  cabinet.replaceChildren();
+  for(const a of matching){
+   const box=document.createElement('div');box.className='collection-card rarity-'+a.rarity+(counts[a.id]?'':' locked');box.dataset.artifactId=a.id;
+   box.title=a.description||a.name;
+   const name=document.createElement('strong');name.textContent=a.name;
+   const count=document.createElement('small');count.textContent=counts[a.id]?'Collected × '+counts[a.id]:'Not found yet';
+   box.append(artifactArt(a),rarityTag(a),name,count);cabinet.append(box);
+  }
+  filterStatus.textContent=matching.length?'Showing '+matching.length+' of '+summary.total+' artifact types.':'No artifacts match this filter.';
+ }
+ const filter=field('Show treasures',[['all','All treasures'],...RARITIES.map(r=>[r.id,r.label]),['owned','Collected only'],['missing','Still to discover']],'all',populate);
+ populate();
+ const odds=line('Spawn weights per draw: Common 70% · Rare 25% · Legendary 5%. Six distinct targets every hunt; weights adjust if a tier runs out. All count equally for victory and XP.');
+ odds.className='trophy-legend';
+ root.append(trophyTitle,line('Finish a local match to save your captured artifacts as trophies. Each match credits once.'),overview,tiers,odds,awardTitle,awards,filter,filterStatus,cabinet);
  section('Avatar looks',items.avatars,'avatar');section('Card backs',items.backs,'back');section('Achievement badges',items.badges,'badge');
  root.append(button('Back to profile',()=>openMenu('profile')));
  if(profileError)root.append(line(profileError));

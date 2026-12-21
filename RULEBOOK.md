@@ -1,11 +1,11 @@
 # NAÏVETÉ: BASE INSTINCTS
-## Official Game Rulebook — Version 2.3, Digital Seasons & Treasure Hunt Edition
+## Official Game Rulebook — Version 2.4, Digital Legendary Treasures Edition
 
 *A vibrant expression of digital imperfection.*
 
 **Imperfection is our protocol.**
 
-This edition reconciles the supplied Official Game Rulebook v2.0 with the Card Connection Map (Pink/P2 default orientation) and the v2.9.0 browser game. The digital arena validates printed connector sides and heights. The design of the original cards and standard match is retained.
+This edition reconciles the supplied Official Game Rulebook v2.0 with the Card Connection Map (Pink/P2 default orientation) and the v2.9.1 browser game. The digital arena validates printed connector sides and heights. The design of the original cards and standard match is retained.
 
 ## 1. Game overview
 
@@ -236,10 +236,12 @@ Tabletop variants may be agreed before play, including a single-round victory (o
 ### 13.1 Digital Treasure Hunt (optional, on by default)
 
 - Each new Hunt match places six distinct random artifacts on empty grid tiles, with three mirrored pairs on the two Avatar rows, two or three columns from the central column. Artifact types and eligible locations are randomly selected; none replaces an Avatar, the Game Deck, or a reserved Prize space.
+- The 22 collectible types have three rarity tiers: 10 Common (70% spawn weight), 8 Rare (25%) and 4 Legendary (5%). Each of six slots first draws a rarity using the weights of available tiers, then draws uniformly from unclaimed types in that tier. Types do not repeat in a match; weights are renormalized if a tier runs out. No rarity is guaranteed. Rarity affects art and collection prestige only; every artifact still earns one point and 15 XP on eligible completion.
 - An artifact marker does **not** occupy a tile, change connectors or make it legal. Select a card, then build a qualified route from your Avatar until a legal placement reaches the marked tile. A legal limb injection that advances a connected Hand onto a marked tile also claims it. Preview, inspecting, tapping a nonlegal marker or moving scenery never claims an artifact.
 - Each artifact is claimed once and adds one artifact point to the player's independent treasure counter. It cannot be stolen back by an opposing takeover. The markers disappear when claimed; claimed and unclaimed positions remain across Prize round resets, saves and reloads.
 - The first player to collect **three artifacts** wins immediately; capturing **two Prizes** still wins immediately. The counters are separate, not additive. A winning artifact move ends the match and retains the final field; Prize victories retain the usual field reset. Batch routes must end at a winning move, with no queued cards after it.
 - In eligible local PvP/PvC matches, your selected profile side's collected artifact types become permanent trophy counts after the match completes, win or lose. Each artifact adds 15 XP; existing match/Prize/win XP is unchanged. A match receipt permits credit once, including saved replays. Imported, spectator and legacy unregistered matches are practice without rewards. Profile records are browser-local.
+- The expanded Trophy Cabinet shows unique types, copy totals, duplicate counts, tier progress, collection filters and cosmetic collector milestones. Milestones are calculated from existing match receipts; they do not change XP, card power or gameplay. All previous artifact types retain their IDs and counts as Common.
 - Choose **Menu → New match → Victory goals → Classic** to play without artifacts. Existing saved matches without a hunt retain Classic rules. Computer players evaluate legal treasure captures as well as Prize routes.
 
 ## 14. Digital arena controls
@@ -262,7 +264,7 @@ Tabletop variants may be agreed before play, including a single-round victory (o
 | Info / Log / Rules | Match settings, activity and rule reference |
 | Menu | New match, restart, save, load, settings and quit |
 
-In v2.9.0 Seasons & Treasure Hunt, the board stays centered and automatically fits the available game window. The transparent hand dock shares the playing mat without covering placement targets. Colored paving, illustrated paths, animated neighborhood characters and their shared activities, pawns, dice, day/night lighting and miniature card draws are decorative; they never change gameplay. Only gold targets indicate valid placement. Use the speaker button or Profile → Game settings for optional simulated sound, pawn movement, character animation, and automatic or fixed daytime/nighttime lighting, automatic or fixed seasons, weather and optional original music. All environmental effects pause with menus and hidden tabs; reduced-motion preferences disable moving weather. The hand is paginated; longer documentation and saved-slot lists use contained dialogs. Card connection and Prize rules remain unchanged; optional artifact scoring is described in §13.1.
+In v2.9.1 Legendary Treasures, the board stays centered and automatically fits the available game window. The transparent hand dock shares the playing mat without covering placement targets. Colored paving, illustrated paths, animated neighborhood characters and their shared activities, pawns, dice, day/night lighting and miniature card draws are decorative; they never change gameplay. Only gold targets indicate valid placement. Use the speaker button or Profile → Game settings for optional simulated sound, pawn movement, character animation, and automatic or fixed daytime/nighttime lighting, automatic or fixed seasons, weather and optional original music. All environmental effects pause with menus and hidden tabs; reduced-motion preferences disable moving weather. The hand fans into a gentle arc inside its dock with selectable centers and familiar paging. The selected card lifts without resizing the board. Small docks and connector debugging use the straight row for precision. Longer documentation and saved-slot lists use contained dialogs. Card connection and Prize rules remain unchanged; optional artifact scoring is described in §13.1.
 
 Local PvP, Player vs Computer and Computer vs Computer modes are available. Local named saves, JSON export/import and autosave preserve the match on the same browser origin. The game does not require online accounts or multiplayer networking.
 

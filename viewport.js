@@ -55,3 +55,35 @@ export function handPageInfo(length,capacity,page=0){
  page=clamp(Math.floor(finite(page,0)),0,pages-1);
  return {page,pages,start:page*capacity,end:Math.min(length,(page+1)*capacity)};
 }
+
+// A modest, readable fan. Card paging remains governed by the familiar
+// non-overlapping capacity; the fan never creates tiny, buried hit targets.
+// Return geometry in pixels so CSS, mouse/touch and test bounds agree.
+export function fanHandViewport(width,height,desiredHeight,gap=7,{flat=false}={}){
+ width=Math.max(1,finite(width,1));height=Math.max(1,finite(height,1));
+ const base=handViewport(width,height,desiredHeight,gap);
+ if(flat||width<100||height<62||base.cardWidth<35){
+  return {...base,fan:false,angle:0,arc:0,lift:0,gap,width,height};
+ }
+ const angle=9,rad=angle*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
+ const arc=Math.min(9,Math.floor(height*.065)),lift=3;
+ const h=Math.max(1,Math.floor(Math.min(base.cardHeight,(height-8-arc-2*lift)/(cos+sin/CARD_ASPECT))));
+ const w=Math.max(1,Math.floor(h/CARD_ASPECT));
+ if(w<35)return {...base,fan:false,angle:0,arc:0,lift:0,gap,width,height};
+ return {cardWidth:w,cardHeight:h,capacity:base.capacity,fan:true,angle,arc,lift,gap,width,height};
+}
+export function fanHandPoses(geometry,count){
+ const {cardWidth:w,cardHeight:h,capacity,fan,angle,arc,width,gap}=geometry;
+ count=clamp(Math.floor(finite(count,0)),0,capacity);
+ if(!count)return [];
+ const radians=angle*Math.PI/180;
+ const outer=w*Math.cos(radians)+h*Math.sin(radians);
+ const span=Math.max(0,width-12-outer);
+ // At standard viewport sizes this creates a gentle fan with full-size
+ // tap regions. The center of every card is outside every other card.
+ const step=count===1?0:Math.min(fan?w+Math.min(3,gap):w+gap,span/(count-1));
+ return Array.from({length:count},(_,i)=>{
+  const t=count===1?0:(i/(count-1)*2-1);
+  return {x:(i-(count-1)/2)*step,y:fan?arc*(t*t-.5):0,angle:fan?angle*t:0};
+ });
+}

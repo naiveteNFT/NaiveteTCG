@@ -1,6 +1,7 @@
-import {artifactAt,artifactInfo,collected,matchWinner,winReason} from './artifacts.js';
+import {artifactAt,artifactInfo,collected,matchWinner,winReason,rarityInfo} from './artifacts.js';
+import {artifactArt,rarityTag} from './artifact-view.js';
 import {AVATARS,coord,same,connectors,registrationPins,inspectPlacement,effectiveRotation,defaultFlip,canRotate,isRotated,createGame,tileAt,legalCells,sceneBounds,occupiedBounds,play,endTurn,discardCard,placementHint,injectionOptions,injectCard,planSequence,playSequence} from './engine.js';
-import {fitBoardViewport,boardDisplayBounds,handViewport,handPageInfo,MIN_BOARD_ZOOM,MAX_BOARD_ZOOM} from './viewport.js';
+import {fitBoardViewport,boardDisplayBounds,fanHandViewport,fanHandPoses,handPageInfo,MIN_BOARD_ZOOM,MAX_BOARD_ZOOM} from './viewport.js';
 
 const $=id=>document.getElementById(id);
 const packName=p=>p===0?'CYAN':'PINK';
@@ -112,9 +113,10 @@ function renderBoard(card){
   if(step>=0&&!c){const planned=route[step],preview=state.hands[p][planned.index];if(preview)cell.innerHTML=`<div class="tile planned-card owner${p}">${artwork({...preview,owner:p,flip:planned.flip})}${registration({...preview,owner:p,flip:planned.flip})}<span class="tile-foot">${preview.name}</span></div>`;}
   if(a){
    const item=artifactInfo(a.id),marker=document.createElement('span');
-   marker.className='artifact-marker';marker.textContent=item.icon;marker.title=item.name+' — build a legal card here to collect';
-   marker.setAttribute('aria-hidden','true');cell.title=item.name+' — build a legal card here to collect';cell.append(marker);cell.classList.add('artifact-cell');
-   cell.setAttribute('aria-label',cell.getAttribute('aria-label')+', artifact: '+item.name);
+   const rarity=rarityInfo(item.rarity);
+   marker.className='artifact-marker rarity-'+item.rarity;marker.append(artifactArt(item),rarityTag(item));marker.title=item.name+' · '+rarity.label+' — build a legal card here to collect';
+   marker.setAttribute('aria-hidden','true');cell.title=item.name+' · '+rarity.label+' — build a legal card here to collect';cell.append(marker);cell.classList.add('artifact-cell');cell.dataset.artifactRarity=item.rarity;
+   cell.setAttribute('aria-label',cell.getAttribute('aria-label')+', '+rarity.label+' artifact: '+item.name);
   }
   if(allowed){
    cell.tabIndex=0;
@@ -140,10 +142,12 @@ function renderHand(followSelection=false){
  // Computed custom properties may contain clamp(); card height is always
  // bounded by the actual hand viewport rather than parsing the formula.
  const gap=parseFloat(getComputedStyle(hand).gap)||7;
- const geom=handViewport(windowEl.clientWidth,windowEl.clientHeight,Number.isFinite(desired)?desired:windowEl.clientHeight-8,gap);
+ const geom=fanHandViewport(windowEl.clientWidth,windowEl.clientHeight,Number.isFinite(desired)?desired:windowEl.clientHeight-8,gap,{flat:!!window.NaiveteRegistration?.active?.()});
  if(followSelection&&selected>=0&&geom.capacity!==handCapacity)handPage=Math.floor(selected/geom.capacity);
  handCapacity=geom.capacity;
  const page=handPageInfo(cards.length,handCapacity,handPage);handPage=page.page;
+ hand.dataset.fan=String(geom.fan);
+ const poses=fanHandPoses(geom,page.end-page.start);
  hand.style.setProperty('--actual-card-w',geom.cardWidth+'px');hand.style.setProperty('--actual-card-h',geom.cardHeight+'px');
  $('handPage').textContent=`${page.page+1} / ${page.pages}`;
  $('handPage').title=cards.length?`Cards ${page.start+1}–${page.end} of ${cards.length}`:'Empty hand';
@@ -157,6 +161,7 @@ function renderHand(followSelection=false){
   const btn=document.createElement('button');
   btn.type='button';btn.dataset.cardId=c.id;btn.dataset.name=c.name;btn.dataset.handIndex=String(i);
   btn.className='card'+(selected===i?' selected':'')+(q?' queued':'');
+  if(geom.fan){const pose=poses[i-page.start];btn.style.setProperty('--fan-x',pose.x+'px');btn.style.setProperty('--fan-y',pose.y+'px');btn.style.setProperty('--fan-angle',pose.angle+'deg');btn.style.setProperty('--fan-lift',geom.lift+'px');btn.style.setProperty('--fan-order',String(i-page.start+1));}
   btn.setAttribute('aria-pressed',String(selected===i||!!q));
   btn.setAttribute('aria-label',`${c.name}, ${rotationLabel(c,p,shownFlip)}${q?', queued '+(qi+1):''}`);
   btn.title=c.name+' · '+rotationLabel(c,p,shownFlip);

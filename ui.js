@@ -1,4 +1,4 @@
-import {collected,artifactInfo} from './artifacts.js';
+import {collected,artifactInfo,rarityInfo} from './artifacts.js';
 // Presentation-only dialogs, rule tabs and match feedback.
 (()=>{
  const $=id=>document.getElementById(id);
@@ -28,7 +28,7 @@ import {collected,artifactInfo} from './artifacts.js';
    }else if(previous&&s.moves>previous.moves&&[0,1].some(p=>collected(s,p).length>previous.treasures[p])){
    const p=[0,1].find(p=>collected(s,p).length>previous.treasures[p]),found=collected(s,p).filter(a=>!previous.claimed.includes(a.id));
    clearTimeout(flashTimer);flash.hidden=true;
-   if(!s.over){flash.textContent=(p===0?'CYAN':'PINK')+' FOUND '+found.map(a=>artifactInfo(a.id).name.toUpperCase()).join(' + ')+'!';flash.hidden=false;void flash.offsetWidth;flashTimer=setTimeout(()=>flash.hidden=true,1650)}
+   if(!s.over){flash.textContent=(p===0?'CYAN':'PINK')+' FOUND '+found.map(a=>{const item=artifactInfo(a.id);return (item.rarity==='common'?'':rarityInfo(item.rarity).label.toUpperCase()+' · ')+item.name.toUpperCase()}).join(' + ')+'!';flash.hidden=false;void flash.offsetWidth;flashTimer=setTimeout(()=>flash.hidden=true,1650)}
   }else if(previous&&(s.moves<previous.moves||s.score.some((v,i)=>v<previous.score[i]))){clearTimeout(flashTimer);flash.hidden=true;boardSigns.clear()}
   if(!reduced&&previous&&previous.turn!==s.turn&&!s.over)$('turnLabel').animate([{opacity:.4,transform:'translateY(-3px)'},{opacity:1,transform:'translateY(0)'}],{duration:230});
   const current=new Map();
