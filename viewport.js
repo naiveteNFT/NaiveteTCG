@@ -20,6 +20,25 @@ export function fitBoardViewport(width,height,cols,rows,zoom=1){
  const tileWidth=down(maxFit*zoom),tileHeight=down(tileWidth*CARD_ASPECT),gap=down(tileWidth*spacing);
  return {tileWidth,tileHeight,gap,padding,zoom};
 }
+// Pad the visible grid with symmetric, real coordinate cells only when
+// doing so does not reduce the maximum fitted card size. Empty spaces are
+// presentation only, never a claim that a card is legal there.
+export function boardDisplayBounds(bounds,width,height){
+ const result={...bounds};
+ const cols=bounds.maxX-bounds.minX+1,rows=bounds.maxY-bounds.minY+1;
+ const baseline=fitBoardViewport(width,height,cols,rows,1);
+ if(baseline.tileWidth<12)return result;
+ let c=cols,r=rows;
+ for(let pair=0;pair<4;pair++){
+  if(fitBoardViewport(width,height,c+2,r,1).tileWidth<baseline.tileWidth)break;
+  c+=2;result.minX--;result.maxX++;
+ }
+ for(let pair=0;pair<4;pair++){
+  if(fitBoardViewport(width,height,c,r+2,1).tileWidth<baseline.tileWidth)break;
+  r+=2;result.minY--;result.maxY++;
+ }
+ return result;
+}
 export function handViewport(width,height,desiredHeight,gap=7){
  width=Math.max(1,finite(width,1));height=Math.max(1,finite(height,1));
  const inset=12;

@@ -1,5 +1,5 @@
 import {AVATARS,coord,same,connectors,registrationPins,inspectPlacement,effectiveRotation,defaultFlip,canRotate,isRotated,createGame,tileAt,legalCells,sceneBounds,occupiedBounds,play,endTurn,discardCard,placementHint,injectionOptions,injectCard,planSequence,playSequence} from './engine.js';
-import {fitBoardViewport,handViewport,handPageInfo,MIN_BOARD_ZOOM,MAX_BOARD_ZOOM} from './viewport.js';
+import {fitBoardViewport,boardDisplayBounds,handViewport,handPageInfo,MIN_BOARD_ZOOM,MAX_BOARD_ZOOM} from './viewport.js';
 
 const $=id=>document.getElementById(id);
 const packName=p=>p===0?'CYAN':'PINK';
@@ -7,6 +7,7 @@ const helpOpen=()=>[...document.querySelectorAll('dialog')].some(d=>d.open);
 const locked=c=>!canRotate(c);
 let state,selected=-1,flip=0,mode='normal',queue=[],plans=[],planIndex=0;
 let zoom=1,boardSize={cols:1,rows:3},handPage=0,handCapacity=1,lastHandPlayer=null;
+let sceneExtent=null;
 let art={},cardBacks={},logClearedAt=null,previousHands=null;
 const canAct=()=>!!state&&!state.over&&window.NaiveteGame?.canInteract?.()!==false;
 const rotationLabel=(card,p,f)=>locked(card)?'FIXED':isRotated({...card,owner:p,flip:f})?'↻ 180°':'↻ 0°';
@@ -77,7 +78,9 @@ function renderBoard(card){
  const candidates=route.length?route.map(v=>[v.x,v.y]):[...positions,...destinations];
  const diagnostic=!!window.NaiveteRegistration?.active?.();
  if(diagnostic&&card&&mode==='normal'){for(const [x,y] of [...AVATARS,...Object.keys(state.board).map(k=>k.split(',').map(Number))])for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]])candidates.push([x+dx,y+dy])}
- const bounds=sceneBounds(state,candidates),occupied=occupiedBounds(state);
+ const occupied=occupiedBounds(state),sc=$('boardScroll');
+ sceneExtent=sceneBounds(state,candidates);
+ const bounds=boardDisplayBounds(sceneExtent,sc.clientWidth,sc.clientHeight);
  boardSize={cols:bounds.maxX-bounds.minX+1,rows:bounds.maxY-bounds.minY+1};
  board.style.gridTemplateColumns=`repeat(${boardSize.cols},var(--tile-w))`;
  board.style.gridTemplateRows=`repeat(${boardSize.rows},var(--tile-h))`;
@@ -274,7 +277,21 @@ function setupCamera(){
  const sc=$('boardScroll');
  const observer=new ResizeObserver(entries=>{
   for(const entry of entries){
-   if(entry.target===sc){applyCamera();centerBoard()}
+   if(entry.target===sc){
+    // Rebuild spare printed slots only if the resize changes the display
+    // extent; card state, selection and the set of legal moves are untouched.
+    const next=sceneExtent&&boardDisplayBounds(sceneExtent,sc.clientWidth,sc.clientHeight);
+    if(next&&(next.maxX-next.minX+1!==boardSize.cols||next.maxY-next.minY+1!==boardSize.rows)){
+     const focused=document.activeElement,xy=focused?.dataset;
+     const card=canAct()&&selected>=0?state.hands[state.turn][selected]:null;
+     renderBoard(card);
+     if(xy?.x!==undefined&&xy?.y!==undefined){
+      const replacement=$('board').querySelector('[data-x="'+xy.x+'"][data-y="'+xy.y+'"]');
+      if(replacement?.tabIndex===0)replacement.focus?.({preventScroll:true});
+     }
+    }else applyCamera();
+    centerBoard();
+   }
    else renderHand(true);
   }
   window.NaiveteRegistration?.refresh?.();

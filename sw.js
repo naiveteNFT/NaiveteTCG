@@ -1,5 +1,5 @@
 const PREFIX="naivete-arena-"+encodeURIComponent(new URL(self.registration.scope).pathname)+"-";
-const CACHE=PREFIX+"v2.7.7";
+const CACHE=PREFIX+"v2.7.8";
 const CORE=[
   "./",
   "./index.html",
@@ -7,6 +7,8 @@ const CORE=[
   "./viewport.js",
   "./style.css",
   "./ui.css",
+  "./comic-board.css",
+  "./assets/board/backyard-comic-mat.png",
   "./app.js",
   "./engine.js",
   "./features.js",
