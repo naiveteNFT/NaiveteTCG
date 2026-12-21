@@ -1,4 +1,4 @@
-# NAÏVETÉ v2.7.8 Comic Board — GitHub Pages upload
+# NAÏVETÉ v2.8.0 Living Neighborhood — GitHub Pages upload
 
 This directory contains the complete prebuilt static game. No dependency
 installation or build step is needed to publish it.
@@ -11,7 +11,9 @@ installation or build step is needed to publish it.
    Profile, Collection, Rules and Guide panels, hand navigation and the board controls.
    Check that the board stays inside the game window as it expands and the
    transparent hand dock does not cover placement targets. Confirm the
-   illustrated board background and dim inactive / gold active grid cells.
+   illustrated neighborhood board background, pastel inactive paving and gold active grid cells.
+   Watch the miniature scenery roll and draw; tap the speaker to enable
+   sound. Profile → Game settings controls motion and volume.
 
 If you use a GitHub Actions build instead, use the separate source archive
 and its README. All URLs in this static build are relative to the site root.
@@ -20,5 +22,5 @@ For local testing, run `py -m http.server 8091` from this folder and open
 http://localhost:8091. Do not double-click index.html as file:// is unsupported.
 
 The updated rulebook is available in-game and as rulebook.html / RULEBOOK.md.
-The release passed its automated tests, but real browser visual/touch and
+The release passed its automated tests, but real browser visual/touch, speaker output and
 offline acceptance remain pending. No site was deployed by this delivery.

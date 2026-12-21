@@ -147,8 +147,22 @@ if(menuPage==='restart'){
 if(menuPage==='new'){const pref=profile?.preferences||{config,ui:api.getSettings()};let m=pref.config.mode,d=pref.config.difficulty,h=String(pref.config.human),speed=String(pref.config.speed);root.append(field('Match mode',[['pvp','Player vs Player'],['pvc','Player vs Computer'],['cvc','Computer vs Computer']],m,v=>m=v),field('Computer difficulty',[['easy','Easy'],['normal','Normal'],['hard','Hard']],d,v=>d=v),field('Your profile side (PvP / PvC)',[['0','Player 1 · Cyan'],['1','Player 2 · Pink']],h,v=>h=v),field('Computer move delay',[['250','Fast'],['750','Normal'],['1400','Slow']],speed,v=>speed=v));root.append(button('Start new match',()=>{if(!confirm('Start a new match? Current progress will be replaced (saved slots remain).'))return;const next=normalizeConfig({...pref.config,mode:m,difficulty:d,human:Number(h),speed:Number(speed)});updatePreferences({config:next});createMatch(next,profile?.preferences.ui||api.getSettings())}));return}
 if(menuPage==='settings'){
  const prefs=profile?.preferences||{config,ui:api.getSettings()};
- root.append(button('Back to profile',()=>openMenu('profile')),
- field('Autosave',[['yes','Enabled'],['no','Disabled']],prefs.config.autosave?'yes':'no',v=>{persistConfig({autosave:v==='yes'});autosave()}),
+ root.append(button('Back to profile',()=>openMenu('profile')));
+ const scenery=window.NaiveteAmbience;
+ if(scenery){
+  const ambient=scenery.getPreferences();
+  const update=(patch,gesture=false)=>{
+   scenery.setPreferences(patch,{gesture});
+   if(!scenery.getStatus().saved)notice('Background preferences could not be saved. They apply for this session.');
+  };
+  root.append(
+   field('Background pieces',[['on','Animated'],['off','Still']],ambient.motion?'on':'off',v=>update({motion:v==='on'})),
+   field('Playground sound',[['off','Muted'],['on','Enabled']],ambient.sound?'on':'off',v=>update({sound:v==='on'},v==='on')),
+   field('Ambience volume',[['0','0%'],['20','20%'],['35','35%'],['50','50%'],['75','75%'],['100','100%']],String(ambient.volume),v=>update({volume:Number(v)})),
+   line('Background motion respects system reduced-motion. Sound is simulated, starts only after a sound control tap, and pauses in menus. Background preferences are saved separately in this browser.')
+  );
+ }
+ root.append(field('Autosave',[['yes','Enabled'],['no','Disabled']],prefs.config.autosave?'yes':'no',v=>{persistConfig({autosave:v==='yes'});autosave()}),
  field('AI difficulty',[['easy','Easy'],['normal','Normal'],['hard','Hard']],prefs.config.difficulty,v=>{persistConfig({difficulty:v});autosave()}),
  field('Computer move speed',[['250','Fast'],['750','Normal'],['1400','Slow']],String(prefs.config.speed),v=>{persistConfig({speed:Number(v)});autosave()}),
  field('Pink avatar',[['1','Avatar 1'],['2','Avatar 2']],prefs.ui.pinkAvatar,v=>applyPreferenceUI({pinkAvatar:v})),

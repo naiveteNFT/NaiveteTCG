@@ -9,9 +9,10 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./ui.css">
   <link rel="stylesheet" href="./comic-board.css">
+  <link rel="stylesheet" href="./neighborhood-ambience.css">
   <link rel="stylesheet" href="./registration.css">
   <script defer src="./registration.js"></script>
-  <title>NAÏVETÉ: Base Instincts — Neighborhood Trail v2.7.9</title>
+  <title>NAÏVETÉ: Base Instincts — Living Neighborhood v2.8.0</title>
 </head>
 <body>
 <div id="gameShell" class="game-shell">
@@ -61,11 +62,13 @@
         <div class="status-rail" id="message" aria-live="polite">Pick a card! Tap a glowing spot to play it.</div>
         <div class="toolbar utility-tools" aria-label="Match tools">
           <div id="registrationMount"></div>
+          <button id="ambienceBtn" type="button" class="tool" aria-pressed="false" aria-label="Sound off" title="Toggle playground ambience"><span class="ambience-icon" aria-hidden="true">🔇</span><span class="ambience-label">Sound off</span></button>
           <button id="toggleStats" class="tool" aria-label="Match info" aria-haspopup="dialog" title="Match info"><span>ⓘ</span><span class="utility-label"> Info</span></button>
           <button id="toggleLog" class="tool" aria-label="Activity log" aria-haspopup="dialog" title="Activity log"><span>≡</span><span class="utility-label"> Log</span></button>
         </div>
       </div>
       <div class="board-stage">
+        <canvas id="neighborhoodScene" class="neighborhood-scene" aria-hidden="true"></canvas>
         <div class="boardscroll" id="boardScroll" tabindex="0" aria-label="Playing field. The full card layout fits automatically in this window. Play only on gold spaces; other paving and paths are illustrations.">
           <div id="board" class="board" role="grid" aria-label="Game board"></div>
         </div>
@@ -157,7 +160,7 @@
       <h3>Inject and build sequences</h3>
       <p>Inject a correctly oriented Limb between a connected Limb and its terminal Hand. Advance the Hand one cell without rotating it, observing occupancy and trumping rules. Injection cannot score by shifting onto an Avatar.</p>
       <p>Sequence mode queues two to eight cards, previews numbered legal routes and commits a selected route atomically. A scoring placement must be the final queued step.</p>
-      <p>The Guide shows true engine connectors in green. Red dots are visual tuning marks only. The field fits automatically, including previews and the floating dock. Tap Fit for the largest safe size, or use minus and plus to adjust within the window. Use the hand arrows for larger hands.</p>
+      <p>Background game pieces, dice and card draws are miniature scenery only; they never affect your match. Use the speaker button or Profile → Game settings for background sound and motion. The Guide shows true engine connectors in green. Red dots are visual tuning marks only. The field fits automatically, including previews and the floating dock. Tap Fit for the largest safe size, or use minus and plus to adjust within the window. Use the hand arrows for larger hands.</p>
     </section>
     <a href="./rulebook.html" target="_blank" rel="noopener" class="full-rulebook-link">Read the complete official digital rulebook ↗</a>
   </div>
@@ -184,5 +187,6 @@
 <script defer src="./ui.js"></script>
 <script type="module" src="./app.js"></script>
 <script type="module" src="./features.js"></script>
+<script type="module" src="./neighborhood-ambience.js"></script>
 </body>
 </html>
