@@ -3,6 +3,8 @@ import {AMBIENCE_KEY,ambienceStore,normalizeAmbience,makeScene,advanceScene,scen
 import {drawScene} from './scenic-render.js';
 import {makeCast,advanceCast,castSnapshot} from './neighborhood-characters.js';
 import {ATLAS_URL,atlasReady,drawCharacters} from './character-render.js';
+import {CREW_ATLAS_URLS,drawCrew} from './crew-render.js';
+import {crewSnapshot} from './neighborhood-crew.js';
 import {createPlaygroundAudio} from './playground-audio.js';
 const button=document.getElementById('ambienceBtn'),canvas=document.getElementById('neighborhoodScene');
 const context=canvas?.getContext('2d');
@@ -13,12 +15,15 @@ const audio=createPlaygroundAudio({seed:(Date.now()+129031)>>>0,onStateChange:()
 let width=0,height=0;
 const cast=makeCast();
 const atlas=typeof Image==='function'?new Image():null;
+const crewAtlases=typeof Image==='function'?Object.fromEntries(Object.keys(CREW_ATLAS_URLS).map(id=>[id,new Image()])):{};
+const loadedCrew=()=>Object.keys(crewAtlases).filter(id=>atlasReady(crewAtlases[id]));
+const anyCharacterArt=()=>atlasReady(atlas)||loadedCrew().length>0;
 const pawnActive=()=>motionAllowed(prefs,reduced.matches,blocked());
-const castActive=()=>charactersAllowed(prefs,reduced.matches,blocked())&&atlasReady(atlas);
+const castActive=()=>charactersAllowed(prefs,reduced.matches,blocked())&&anyCharacterArt();
 function render(){
  if(!context||!width||!height)return;
  context.clearRect(0,0,width,height);
- if(prefs.characters)drawCharacters(context,cast,width,height,atlas);
+ if(prefs.characters){drawCrew(context,cast,width,height,crewAtlases);drawCharacters(context,cast,width,height,atlas)}
  if(prefs.motion)drawScene(context,scene,width,height,false);
 }
 const blocked=()=>document.hidden||!document.getElementById('quitScreen').hidden||
@@ -68,7 +73,7 @@ function synchronize(){
  if(canvas){
   canvas.dataset.running=String(moving);
   canvas.dataset.charactersRunning=String(charactersMoving);
-  canvas.hidden=!(prefs.motion||(prefs.characters&&atlasReady(atlas)))||reduced.matches||document.body.classList.contains('reg-visible');
+  canvas.hidden=!(prefs.motion||(prefs.characters&&anyCharacterArt()))||reduced.matches||document.body.classList.contains('reg-visible');
  }
  if(moving||charactersMoving){
   resize();render();
@@ -104,7 +109,8 @@ window.NaiveteAmbience={
  setPreferences,
  getStatus:()=>({saved,reducedMotion:reduced.matches,paused:blocked(),moving:canvas?.dataset.running==='true',soundPlaying:audio.playing,
   soundReady:audio.ready,soundSupported:audio.supported,scene:scenicSnapshot(scene),
-  charactersMoving:canvas?.dataset.charactersRunning==='true',charactersReady:atlasReady(atlas),cast:castSnapshot(cast)})
+  charactersMoving:canvas?.dataset.charactersRunning==='true',charactersReady:atlasReady(atlas),cast:castSnapshot(cast),
+  crewReady:loadedCrew().length===Object.keys(CREW_ATLAS_URLS).length,crewAtlases:loadedCrew(),crew:crewSnapshot(cast)})
 };
 const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{resize();synchronize()}):null;
 if(canvas)observer?.observe(canvas.parentElement);
@@ -123,5 +129,10 @@ if(atlas){
  atlas.addEventListener('load',synchronize);
  atlas.addEventListener('error',synchronize);
  atlas.src=ATLAS_URL;
+}
+for(const [id,image] of Object.entries(crewAtlases)){
+ image.addEventListener('load',synchronize);
+ image.addEventListener('error',synchronize);
+ image.src=CREW_ATLAS_URLS[id];
 }
 resize();synchronize();

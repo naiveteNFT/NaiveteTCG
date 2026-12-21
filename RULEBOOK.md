@@ -252,7 +252,7 @@ Tabletop variants may be agreed before play, including a single-round victory (o
 | Info / Log / Rules | Match settings, activity and rule reference |
 | Menu | New match, restart, save, load, settings and quit |
 
-In v2.8.1 Neighborhood Cast, the board stays centered and automatically fits the available game window. The transparent hand dock shares the playing mat without covering placement targets. Colored paving, illustrated paths, animated neighborhood characters, pawns, dice and miniature card draws are decorative; they never change gameplay. Only gold targets indicate valid placement. Use the speaker button or Profile → Game settings for optional simulated playground sound, pawn movement and character animation. The hand is paginated; longer documentation and saved-slot lists use contained dialogs. Game rules are unchanged from v2.7.6.
+In v2.8.2 Neighborhood Crew, the board stays centered and automatically fits the available game window. The transparent hand dock shares the playing mat without covering placement targets. Colored paving, illustrated paths, animated neighborhood characters and their shared activities, pawns, dice and miniature card draws are decorative; they never change gameplay. Only gold targets indicate valid placement. Use the speaker button or Profile → Game settings for optional simulated playground sound, pawn movement and character animation. The hand is paginated; longer documentation and saved-slot lists use contained dialogs. Game rules are unchanged from v2.7.6.
 
 Local PvP, Player vs Computer and Computer vs Computer modes are available. Local named saves, JSON export/import and autosave preserve the match on the same browser origin. The game does not require online accounts or multiplayer networking.
 

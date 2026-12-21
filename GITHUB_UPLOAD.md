@@ -1,4 +1,4 @@
-# NAÏVETÉ v2.8.1 Neighborhood Cast — GitHub Pages upload
+# NAÏVETÉ v2.8.2 Neighborhood Crew — GitHub Pages upload
 
 This directory contains the complete prebuilt static game. No dependency
 installation or build step is needed to publish it.
@@ -12,7 +12,7 @@ installation or build step is needed to publish it.
    Check that the board stays inside the game window as it expands and the
    transparent hand dock does not cover placement targets. Confirm the
    illustrated neighborhood board background, pastel inactive paving and gold active grid cells.
-   Watch the cyclist, skateboarder, ball player and bench visitor, plus miniature scenery roll and draw; tap the speaker to enable
+   Watch all four rotating crew scenes over about one minute, plus the original cyclist, skateboarder, ball player and bench visitor, and miniature scenery roll and draw; tap the speaker to enable
    sound. Profile → Game settings controls pawn motion, character animations and volume separately.
 
 If you use a GitHub Actions build instead, use the separate source archive
