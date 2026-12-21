@@ -1,11 +1,15 @@
-# NAÏVETÉ: Base Instincts — v2.7.6 Play & Collect Edition
+# NAÏVETÉ: Base Instincts — v2.7.9 Neighborhood Trail Edition
 
 **Imperfection is our protocol.**
 
-This release is built from the SHA-256-verified v2.7.5 Player Profile source.
-It adds collectible cosmetics, achievement badges, clearer controls and a
-connection-registration correction. Original art, card counts, XP formula,
-turns, AI, injection, sequences, Tire Break, and two-Prize victory are retained.
+This release is built from the SHA-256-verified v2.7.8 Comic Board source.
+It replaces the dark comic mat with an original full-color neighborhood
+adventure-board illustration, inspired by the supplied arcade map, comic
+cover and connection map. Colorful paving and looping paths create the
+look of a printed family board game. The transparent dock and centered
+auto-fitting field remain. Original card art, gameplay, XP, cosmetics,
+saves and registration tools are unchanged. No new movement mechanics
+are introduced.
 
 ## Play locally (Windows / VS Code)
 
@@ -36,13 +40,13 @@ static site. Its files are at the ZIP root, rather than an enclosing folder.
    Upload the **contents** of the extracted directory to the publishing root
    (or its configured /docs folder). Keep `assets/` intact. Ensure the
    root includes index.html, rulebook.html, app.js, engine.js, viewport.js,
-   ui.js, features.js, profile.js, cosmetics.js, saves.js, ai.js, registration.js, sw.js, stylesheets,
+   ui.js, features.js, profile.js, cosmetics.js, saves.js, ai.js, registration.js, sw.js, comic-board.css, other stylesheets,
    manifest.webmanifest and .nojekyll. Do not upload the ZIP itself.
 4. Commit the files manually. For a branch-based GitHub Pages setup, choose
    Settings → Pages → Deploy from a branch, with the intended branch/root.
    If your site has an existing GitHub Actions deployment, keep its configured
    process and use the full source ZIP / npm build instead.
-5. Open the published URL when the deployment completes. Verify the v2.7.6 title, Profile, Collection, Rules and Guide. Refresh once to let the updated service
+5. Open the published URL when the deployment completes. Verify the v2.7.9 Neighborhood Trail title, Profile, Collection, Rules and Guide. Refresh once to let the updated service
    worker take control if you see an earlier interface.
 
 All runtime URLs are relative to the publishing folder, including assets,
@@ -62,13 +66,37 @@ The build creates dist/ with the deployable static site; the preview server
 defaults to port 4173 unless PORT is set. Alternatively upload the prebuilt
 GitHub Pages ZIP. The source ZIP includes tests, evidence and documentation.
 
+## Neighborhood adventure-board theme
+
+The game mat uses the original illustrated neighborhood
+`assets/board/neighborhood-adventure-mat.png`. The artwork is stretched to
+fit the game window so the perimeter route and scenery remain visible on
+different screen ratios. The streets, arcade landmarks and winding path are
+decorative; they never determine where cards can connect or move.
+
+The actual coordinate grid has softly colored paving tied to each coordinate,
+not to its visual index. As the viewport changes, colors stay stable. Only
+the engine's valid placement targets turn gold; a tap on other spaces does
+nothing in ordinary play. The Guide may still inspect invalid positions.
+
+When there is spare screen area, symmetric actual grid slots are displayed
+around the occupied/candidate extent only if maximum fitted card size remains
+unchanged. The dock retains its transparent background and separate safe
+area, so it cannot cover a placement target. The art is cached locally with
+the game after the service worker has installed. The earlier comic mat
+remains available in the untouched v2.7.8 archive.
+
+Theme styling is isolated in `comic-board.css`; the original Center Stage
+layout is retained underneath. The illustration and paving tones are
+presentation only. No external font, image or API dependencies.
+
 ## Arena navigation
 
 - Top strip: Cyan and Pink portraits, Prize markers, hand counts, active turn,
   round, deck, discard and live deck links.
-- Fit / minus / plus: responsive board camera; the Fit button includes legal
-  targets and planned/injection-destination tiles. Drag blank field space
-  or use the arrow keys while the field has focus to pan an enlarged board.
+- Fit / minus / plus: Fit is the largest safe view, including legal targets
+  and planned/injection-destination tiles. Minus reduces scale; plus restores
+  it up to 100% fit. No panning or off-window board content is required.
 - Hand arrows: paged hand navigation; no horizontal page/hand scrolling.
   Card selections and sequence queue identities survive paging.
 - Actions: Rotate, Discard, Inject, Sequence and End turn are always in the dock.
@@ -83,10 +111,13 @@ GitHub Pages ZIP. The source ZIP includes tests, evidence and documentation.
   for a detailed JSON report with target, rotation, neighboring cards, alignment,
   reachability and qualification; copy the report for troubleshooting.
 
-The main window locks document scrolling and adapts to the viewport. The
-board itself can be panned when zoomed or when a very extensive field cannot
-fit at a readable scale. Large hands are paginated rather than scrolled.
-Short landscape screens use a side dock instead of stacking everything.
+The central board automatically uses the largest available unobstructed field
+area; the former fixed 104px tile-width ceiling is removed. The transparent
+hand dock floats on the same playing mat, with opaque, readable cards and
+controls. It reserves space so it cannot cover legal targets. Large hands
+are paginated rather than scrolled; short landscape screens use a side dock.
+On exceptionally extended routes or very small screens, fit may make the
+board cards small rather than crop them. The main window never needs to scroll.
 
 ## Player profile, XP and collection (v2.7.6)
 
@@ -208,7 +239,7 @@ browser implementation. No new game mechanics were silently introduced.
 
 ## Save compatibility
 
-The AI engine is unchanged; engine.js and saves.js now enforce the corrected orientation and migrate older card geometry. Game state formats and
+The game engine, AI, saves and profile modules are byte-for-byte unchanged from v2.7.6, including its corrected orientation and migration logic. Game state formats and
 localStorage keys remain compatible. Named saves, autosave, JSON export/import,
 restart, three game modes, Avatar selection and playtest settings are retained.
 Settings and activity/rule dialogs pause computer turns while open.
@@ -217,8 +248,8 @@ origin-specific; old saves on a different origin can be exported and imported.
 
 ## Acceptance and limitations
 
-The 177-test automated suite covers original game regressions, responsive geometry,
-large-hand page conservation, persistent profile identity/settings, XP calculations,
+The 183-test automated suite covers original game regressions, responsive geometry,
+large-hand page conservation, extra visual grid slots that do not reduce fitted card scale, stable paving colors and the exact legal target set while resizing, persistent profile identity/settings, XP calculations,
 same-match replay protection, receipt validation on load, cosmetic unlocks,
 connector lane and wrist orientation, failed
 storage writes, and an application-module DOM-contract harness including a simulated reload.
@@ -239,7 +270,7 @@ py tests/browser_smoke.py
 It targets a fresh browser context and local temporary HTTP server, never
 your everyday browser saves. You can set CHROMIUM_PATH to an installed Chrome
 or Chromium executable. Browser acceptance checks normal gameplay, control
-bounds/no document scrolling at desktop, mobile and landscape sizes, 43-card
+bounds/no document scrolling, fit and centered board containment, transparent dock/non-overlap and illustrated playmat at desktop, mobile and landscape sizes, 43-card
 hand paging without missing/duplicate cards, registration, menus, AI pause,
 save/reload and offline reloading.
 

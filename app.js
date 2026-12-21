@@ -93,6 +93,8 @@ function renderBoard(card){
   const allowed=legal.has(k),step=route.findIndex(v=>v.x===x&&v.y===y);
   cell.className='cell'+(allowed||step>=0?' legal':'')+(c?' occupied':'');
   cell.dataset.x=String(x);cell.dataset.y=String(y);
+  // A stable decorative paving color, independent of board resizing and rules.
+  cell.dataset.paving=String(((x+2*y)%4+4)%4);
   cell.setAttribute('role','gridcell');
   const capture=(allowed||step>=0)&&same(x,y,AVATARS[1-p]);
   if(capture)cell.classList.add('capture-target');

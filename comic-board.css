@@ -1,4 +1,4 @@
-/* NAÏVETÉ v2.7.8 — printed comic-board theme.
+/* NAÏVETÉ v2.7.9 — neighborhood adventure-board theme.
    The image is decoration only; the app owns exact card coordinates,
    orientations, legal highlights, registration pins and interaction geometry.
    No transform on the playing surface or any card artwork. */
@@ -15,18 +15,19 @@
 }
 .game-shell{
  background:
-  radial-gradient(circle at 2px 2px,#5dd6ef28 1px,transparent 1.4px) 0 0/9px 9px,
-  linear-gradient(145deg,#173650 0 23%,#121c2e 40% 75%,#542a54 100%);
+  radial-gradient(circle at 2px 2px,#177c9430 1px,transparent 1.4px) 0 0/9px 9px,
+  linear-gradient(145deg,#9de7ff 0 20%,#fff7d4 48% 72%,#ffb9dc 100%);
 }
 .topbar .brand{
  position:relative;isolation:isolate;
  padding:1px 4px 2px;
- filter:drop-shadow(2px 2px 0 #0a1422);
+ background:var(--comic-yellow);border:2px solid var(--comic-ink);border-radius:7px;
+ box-shadow:2px 2px 0 var(--comic-ink);
 }
 .topbar .brand h1{
- color:var(--comic-yellow);
+ color:var(--comic-ink);
  font-weight:1000;letter-spacing:-1.1px;
- text-shadow:2px 2px 0 var(--comic-ink),-1px -1px 0 var(--comic-ink),2px -1px 0 var(--comic-ink),-1px 2px 0 var(--comic-ink);
+ text-shadow:none;
 }
 .topbar .brand h1 span{color:var(--comic-pink)}
 .topbar .brand .subtitle{background:var(--comic-paper);border:1px solid var(--comic-ink);box-shadow:2px 2px 0 #070f1c}
@@ -59,14 +60,13 @@
  border:1px solid #172239;box-shadow:var(--comic-shadow);
  font-weight:800;text-shadow:none;border-radius:8px;
 }
-.arena-top .field-meta{color:var(--comic-paper)}
-.arena-top .grid-status{color:#bde9f1}
+.arena-top .field-meta,.arena-top .grid-status,.arena-top .zoom-value,.topbar .save-status{color:var(--comic-ink);font-weight:850}
 .arena-top .legend-gold{border:1px solid #111925;background:var(--comic-yellow)}
 /* Full printed board, including the clear card dock. The frame stays visible
    at different device aspect ratios. A few px of insets protect the edge. */
 .board-stage{
- background-color:#064761;
- background-image:url("./assets/board/backyard-comic-mat.png");
+ background-color:#9bd6a8;
+ background-image:url("./assets/board/neighborhood-adventure-mat.png");
  background-size:100% 100%;background-position:center;background-repeat:no-repeat;
  border:2px solid var(--comic-ink);
  border-radius:10px;
@@ -77,20 +77,27 @@
 /* These are actual rendered coordinate cells (not baked-in or fake tracks).
    Dim vacant locations are deliberately not clickable until valid. */
 .board .cell:not(.occupied):not(.legal):not(.diagnostic-target):not(.injection-preview){
- border:1px dashed #d9ebd259;
- background:#07344d2b;
- box-shadow:inset 0 0 0 1px #1224383b;
+ border:1px solid #34475891;
+ background:var(--paving,#e0eed080);
+ box-shadow:inset 0 0 0 2px #fff9e8a0,0 1px 0 #42555340;
 }
+/* Subdued printed paving, tied to real coordinates (gold is never an
+   inactive color). Pattern stays stable on resizing or as routes grow. */
+.board .cell[data-paving="0"]{--paving:#caf0df80}
+.board .cell[data-paving="1"]{--paving:#cfdef28c}
+.board .cell[data-paving="2"]{--paving:#e5cdea91}
+.board .cell[data-paving="3"]{--paving:#f4cbd28c}
 .board .cell:not(.occupied):not(.legal):not(.diagnostic-target){cursor:default}
 .board .cell.legal{
  border-color:var(--comic-yellow);
- background:#ffdf3b52;
- box-shadow:0 0 0 2px #172034,0 0 12px #ffe64b70,inset 0 0 12px #ffe64b69;
+ background:#ffe64be0;
+ box-shadow:0 0 0 2px #172034,0 0 12px #ffe64b70,inset 0 0 0 2px #fff0a2;
 }
-.board .cell.legal::after{color:var(--comic-yellow);text-shadow:1px 2px 0 #162431,-1px -1px 0 #162431}
+.board .cell.legal::after{color:var(--comic-ink);text-shadow:0 1px 0 #fff6cc}
+.board .cell.legal.occupied::after{color:var(--comic-yellow);text-shadow:1px 2px 0 #162431,-1px -1px 0 #162431}
 .board .cell.legal.preview-only{border-color:var(--comic-yellow)}
 .board .cell.preview-only::after{color:#fff5cb;background:#10283d68}
-.board .cell.capture-target::after{color:var(--comic-yellow)}
+.board .cell.capture-target::after{color:var(--comic-yellow);text-shadow:1px 2px 0 #162431,-1px -1px 0 #162431}
 .board .cell.diagnostic-target:not(.legal):not(.occupied){background:#0b334f87;border-color:#bdf7f89e}
 .board .cell.injection-preview:not(.legal){border-color:#8bfff0;background:#46e5ed32}
 .board .tile{box-shadow:0 3px 0 #101b2c,0 5px 9px #0819269c}
@@ -107,7 +114,7 @@
 .hand-panel .mode-chip{background:#111d2ce3;border:1px solid #9ae8e9;color:#a2f1f4}
 body[data-active-pack="pink"] .hand-panel .mode-chip{color:#ffabd6;border-color:#ffabd6}
 .hand-panel .hand-pages .tool{background:var(--comic-paper);color:var(--comic-ink);border:1px solid var(--comic-ink);box-shadow:var(--comic-shadow)}
-.hand-panel .hand-pages span{font-weight:900;color:#fff7d7}
+.hand-panel .hand-pages span{font-weight:900;color:#fff7d7;background:#14253be8;border-radius:5px;padding:1px 3px}
 .hand-panel .card{
  border:2px solid #111c2b;
  box-shadow:0 3px 0 #0b1523,0 4px 8px #0a14227f;
@@ -119,7 +126,11 @@ body[data-active-pack="pink"] .hand-panel .mode-chip{color:#ffabd6;border-color:
  background:var(--comic-paper);color:var(--comic-ink);border:2px solid var(--comic-ink);
  box-shadow:var(--comic-shadow);
 }
-.hand-panel .hand-actions .secondary.active-mode{background:var(--comic-cyan);border-color:var(--comic-ink);color:var(--comic-ink)}
+.hand-panel #rotateBtn:not(.active-mode){background:#ded0ff}
+.hand-panel #discardBtn:not(.active-mode){background:#ffb9c9}
+.hand-panel #injectBtn:not(.active-mode){background:#bce9b2}
+.hand-panel #batchBtn:not(.active-mode){background:#a8e9f5}
+.hand-panel .hand-actions .secondary.active-mode{background:var(--comic-cyan);border-color:var(--comic-ink);color:var(--comic-ink);box-shadow:0 0 0 2px #1c3347,0 2px 0 #131d2d}
 .hand-panel .hand-actions .end-turn{border:2px solid var(--comic-ink);box-shadow:var(--comic-shadow)}
 .hand-panel .sequence-controls{background:#14273dea;border-color:#ffe0a3}
 .hand-panel .sequence-controls .secondary{background:#fff0c8;color:var(--comic-ink);border:1px solid #101b2c}
@@ -144,7 +155,7 @@ body[data-active-pack="pink"] .hand-panel .mode-chip{color:#ffabd6;border-color:
 .match-result{background:#0b172dd9}
 .match-result strong{color:var(--comic-yellow);text-shadow:3px 3px 0 var(--comic-ink)}
 @media(max-width:680px){
- .topbar .brand{padding:0}
+ .topbar .brand{padding:1px 2px;border-width:1px}
  .hand-panel .hand-title{padding:1px 3px}
  .hand-panel .hand-actions .secondary,.hand-panel .hand-actions .end-turn{border-width:1px}
  .arena-top .status-rail{font-weight:800}
@@ -152,4 +163,7 @@ body[data-active-pack="pink"] .hand-panel .mode-chip{color:#ffabd6;border-color:
 @media(max-height:550px) and (min-width:560px){
  .board-stage{padding:3px}
  .hand-panel .hand-title{padding:1px 2px;gap:3px}
+ .hand-panel .mode-chip{display:none}
 }
+/* Empty-hand instructions remain legible when the underlying artwork is light. */
+.hand-panel .empty-hand{background:#fff4d0e8;color:var(--comic-ink);border:1px solid #263b4c;border-radius:8px;text-shadow:none}

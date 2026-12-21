@@ -252,7 +252,7 @@ Tabletop variants may be agreed before play, including a single-round victory (o
 | Info / Log / Rules | Match settings, activity and rule reference |
 | Menu | New match, restart, save, load, settings and quit |
 
-In v2.7.8 Comic Board, the board stays centered and automatically fits the available game window. The transparent hand dock shares the playing mat without covering placement targets. Dim printed grid slots are inactive in ordinary play; only gold targets indicate valid placement. The hand is paginated; longer documentation and saved-slot lists use contained dialogs. Game rules are unchanged from v2.7.6.
+In v2.7.9 Neighborhood Trail, the board stays centered and automatically fits the available game window. The transparent hand dock shares the playing mat without covering placement targets. Colored printed paving and illustrated paths are decorative and inactive in ordinary play; only gold targets indicate valid placement. The hand is paginated; longer documentation and saved-slot lists use contained dialogs. Game rules are unchanged from v2.7.6.
 
 Local PvP, Player vs Computer and Computer vs Computer modes are available. Local named saves, JSON export/import and autosave preserve the match on the same browser origin. The game does not require online accounts or multiplayer networking.
 
