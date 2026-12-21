@@ -1,3 +1,5 @@
+import {normalizeClimate} from './climate.js';
+import {normalizeTimeMode} from './day-night.js';
 // Cosmetic, independent miniature tabletop simulation. No imports from the
 // game engine, no card/deck/XP operations, and no shared random generator.
 export const ART_WIDTH=1536,ART_HEIGHT=1024;
@@ -67,10 +69,11 @@ export function scenicSnapshot(s){
   positions:s.tokens.map((_,i)=>sceneTokenPosition(s,i))};
 }
 export const AMBIENCE_KEY='naivete:neighborhood-ambience:v1';
-export const DEFAULT_AMBIENCE=Object.freeze({motion:true,characters:true,sound:false,volume:35});
+export const DEFAULT_AMBIENCE=Object.freeze({motion:true,characters:true,sound:false,volume:35,timeMode:'cycle',climateMode:'cycle',music:false,musicVolume:25});
 export function normalizeAmbience(value){
  const v=value&&typeof value==='object'?value:{};
- return {motion:typeof v.motion==='boolean'?v.motion:DEFAULT_AMBIENCE.motion,characters:typeof v.characters==='boolean'?v.characters:DEFAULT_AMBIENCE.characters,sound:v.sound===true,
+ return {motion:typeof v.motion==='boolean'?v.motion:DEFAULT_AMBIENCE.motion,characters:typeof v.characters==='boolean'?v.characters:DEFAULT_AMBIENCE.characters,sound:v.sound===true,timeMode:normalizeTimeMode(v.timeMode),
+  climateMode:normalizeClimate(v.climateMode),music:v.music===true,musicVolume:typeof v.musicVolume==='number'&&Number.isFinite(v.musicVolume)?clamp(Math.round(v.musicVolume),0,100):25,
   volume:typeof v.volume==='number'&&Number.isFinite(v.volume)?clamp(Math.round(v.volume),0,100):DEFAULT_AMBIENCE.volume};
 }
 export function ambienceStore(storage){

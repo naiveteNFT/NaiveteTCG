@@ -1,3 +1,4 @@
+import {artifactAt,artifactInfo,collected,matchWinner,winReason} from './artifacts.js';
 import {AVATARS,coord,same,connectors,registrationPins,inspectPlacement,effectiveRotation,defaultFlip,canRotate,isRotated,createGame,tileAt,legalCells,sceneBounds,occupiedBounds,play,endTurn,discardCard,placementHint,injectionOptions,injectCard,planSequence,playSequence} from './engine.js';
 import {fitBoardViewport,boardDisplayBounds,handViewport,handPageInfo,MIN_BOARD_ZOOM,MAX_BOARD_ZOOM} from './viewport.js';
 
@@ -33,6 +34,8 @@ function renderMatch(){
   $('score'+i).innerHTML=`${state.score[i]} <small>/ 2</small>`;
   $('prizes'+i).innerHTML=Array.from({length:2},(_,n)=>`<span class="prize-token${state.score[i]>n?' earned':''}" aria-hidden="true">★</span>`).join('');
   $('prizes'+i).setAttribute('aria-label',`${state.score[i]} of 2 Prizes captured`);
+  const treasure=$('treasure'+i);treasure.hidden=!state.artifacts?.length;
+  treasure.textContent='💎 '+collected(state,i).length+'/3';treasure.setAttribute('aria-label',collected(state,i).length+' of 3 artifacts collected');
   $('handCount'+i).textContent=`${state.hands[i].length} cards`;
   $('player'+i).classList.toggle('active',p===i&&!state.over);
  }
@@ -42,10 +45,10 @@ function renderMatch(){
  const connected=state.connected.map((v,i)=>v?`P${i+1}`:'').filter(Boolean).join('+');
  $('links').textContent=connected||'—';
  $('drawStatus').textContent=state.over?'Match complete.':`${packName(p)} · ${state.hands[p].length} cards in hand · +${state.settings.drawPerTurn} standard start-of-turn draw. ${connected?'Deck link: '+connected+'.':'No active deck link.'}`;
- $('turnLabel').textContent=state.over?`${packName(state.score[0]>state.score[1]?0:1)} WINS!`:`${packName(p)}’S TURN`;
+ $('turnLabel').textContent=state.over?`${packName(matchWinner(state))} WINS!`:`${packName(p)}’S TURN`;
  $('pinkPortrait').src=`./assets/pink/avatar${$('pinkAvatar').value==='2'?2:1}.webp`;
  $('matchResult').hidden=!state.over;
- $('winnerLabel').textContent=state.over?`${packName(state.score[0]>state.score[1]?0:1)} WINS!`:'';
+ $('winnerLabel').textContent=state.over?`${packName(matchWinner(state))} WINS! · ${winReason(state)==='artifacts'?'3 artifacts':'2 Prizes'}`:'';
 }
 function applyCamera(){
  const sc=$('boardScroll'),board=$('board');
@@ -79,7 +82,7 @@ function renderBoard(card){
  const diagnostic=!!window.NaiveteRegistration?.active?.();
  if(diagnostic&&card&&mode==='normal'){for(const [x,y] of [...AVATARS,...Object.keys(state.board).map(k=>k.split(',').map(Number))])for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]])candidates.push([x+dx,y+dy])}
  const occupied=occupiedBounds(state),sc=$('boardScroll');
- sceneExtent=sceneBounds(state,candidates);
+ sceneExtent=sceneBounds(state,[...candidates,...(state.artifacts||[]).filter(a=>a.owner===null).map(a=>[a.x,a.y])]);
  const bounds=boardDisplayBounds(sceneExtent,sc.clientWidth,sc.clientHeight);
  boardSize={cols:bounds.maxX-bounds.minX+1,rows:bounds.maxY-bounds.minY+1};
  board.style.gridTemplateColumns=`repeat(${boardSize.cols},var(--tile-w))`;
@@ -90,7 +93,7 @@ function renderBoard(card){
  const fragment=document.createDocumentFragment();
  for(let y=bounds.minY;y<=bounds.maxY;y++)for(let x=bounds.minX;x<=bounds.maxX;x++){
   const c=tileAt(state,x,y),k=coord(x,y),cell=document.createElement('div');
-  const allowed=legal.has(k),step=route.findIndex(v=>v.x===x&&v.y===y);
+  const a=artifactAt(state,x,y),allowed=legal.has(k),step=route.findIndex(v=>v.x===x&&v.y===y);
   cell.className='cell'+(allowed||step>=0?' legal':'')+(c?' occupied':'');
   cell.dataset.x=String(x);cell.dataset.y=String(y);
   // A stable decorative paving color, independent of board resizing and rules.
@@ -107,6 +110,12 @@ function renderBoard(card){
    cell.innerHTML=`<div class="tile ${cls}">${artwork(c)}${registration(c)}<span class="tile-head">${top}</span><span class="tile-foot">${c.name}</span></div>`;
   }
   if(step>=0&&!c){const planned=route[step],preview=state.hands[p][planned.index];if(preview)cell.innerHTML=`<div class="tile planned-card owner${p}">${artwork({...preview,owner:p,flip:planned.flip})}${registration({...preview,owner:p,flip:planned.flip})}<span class="tile-foot">${preview.name}</span></div>`;}
+  if(a){
+   const item=artifactInfo(a.id),marker=document.createElement('span');
+   marker.className='artifact-marker';marker.textContent=item.icon;marker.title=item.name+' — build a legal card here to collect';
+   marker.setAttribute('aria-hidden','true');cell.title=item.name+' — build a legal card here to collect';cell.append(marker);cell.classList.add('artifact-cell');
+   cell.setAttribute('aria-label',cell.getAttribute('aria-label')+', artifact: '+item.name);
+  }
   if(allowed){
    cell.tabIndex=0;
    const action=()=>{if(diagnostic&&card&&mode==='normal')window.NaiveteRegistration?.report?.(inspectPlacement(state,p,card,x,y,flip));return mode==='inject'?injectAt(x,y):placeCard(x,y)};
@@ -198,13 +207,13 @@ function renderActions(card,legalCount){
  $('rotateBtn').disabled=!interactive||(!batch&&(!card||locked(card)))||(batch&&(!queue.length||locked(state.hands[p][queue.at(-1)?.index])));
  $('discardBtn').disabled=!interactive||!card||batch||state.discardsThisTurn>=1;
  $('endBtn').disabled=!interactive;
- if(state.over)status('Match complete! Two Prizes captured. Play again from the field or menu.');
+ if(state.over)status('Match complete! '+(winReason(state)==='artifacts'?'Three artifacts collected.':'Two Prizes captured.')+' Play again from the field or menu.');
  else if(!interactive)status('Computer is playing… Your turn is coming!');
  else if(batch)status(plans.length?`Plan ${planIndex+1}/${plans.length} · Tap Play route to play these cards!`:'Pick 2–8 cards in order, then tap Preview.');
  else if(inject)status(card?legalCount?'Tap a glowing hand to extend it!':'No space to extend. Try another card.':'Pick an arm card to extend a hand.');
  else if(card){
-  status(legalCount?'Tap a gold spot to play your card! ★ captures a Prize.':locked(card)?'No match for this card yet. Pick another card.':'No match yet. Tap Turn or pick another card.');
- }else status('Pick a card! Then tap a glowing gold spot.');
+  status(legalCount?'Tap a gold spot to play your card! ★ Prize · 💎 artifact.':locked(card)?'No match for this card yet. Pick another card.':'No match yet. Tap Turn or pick another card.');
+ }else status(state.artifacts?.length?'Pick a card! Build to 💎 treasures or score 2 Prizes.':'Pick a card! Then tap a glowing gold spot.');
 }
 function renderLog(){
  const end=logClearedAt===null?25:state.events.includes(logClearedAt)?Math.min(25,state.events.indexOf(logClearedAt)):25;
@@ -232,7 +241,7 @@ function placeCard(x,y){
 function newMatch(){
  window.dispatchEvent(new Event('naivete:state-reset'));
  previousHands=null;logClearedAt=null;handPage=0;lastHandPlayer=null;zoom=1;
- state=createGame({handSize:Number($('startingHand').value),drawPerTurn:Number($('drawMode').value)});
+ state=createGame({handSize:Number($('startingHand').value),drawPerTurn:Number($('drawMode').value),artifactHunt:$('treasureMode').value==='on'});
  clearMode();requestAnimationFrame(centerBoard);
 }
 function rotateSelection(){
@@ -249,6 +258,7 @@ function advanceHand(delta){
 function preferenceChanged(ui){window.dispatchEvent(new CustomEvent('naivete:preferences',{detail:ui}));render()}
 $('pinkAvatar').onchange=()=>preferenceChanged({pinkAvatar:$('pinkAvatar').value});
 $('startingHand').onchange=()=>preferenceChanged({handSize:Number($('startingHand').value)});
+$('treasureMode').onchange=()=>preferenceChanged({treasure:$('treasureMode').value==='on'});
 $('drawMode').onchange=()=>preferenceChanged({drawPerTurn:Number($('drawMode').value)});
 $('discardBtn').onclick=()=>{if(canAct()&&mode!=='batch'&&selected>=0&&discardCard(state,selected)){selected=-1;flip=0;render()}};
 $('rotateBtn').onclick=rotateSelection;
@@ -334,8 +344,8 @@ window.NaiveteGame={
  effectiveRotation,getState:()=>state,
  loadState:next=>{window.dispatchEvent(new Event('naivete:state-reset'));state=structuredClone(next);previousHands=null;logClearedAt=null;handPage=0;lastHandPlayer=null;zoom=1;clearMode();requestAnimationFrame(centerBoard)},
  newGame:newMatch,
- getSettings:()=>({handSize:Number($('startingHand').value),drawPerTurn:Number($('drawMode').value),pinkAvatar:$('pinkAvatar').value}),
- applySettings:cfg=>{if(cfg.handSize!=null)$('startingHand').value=String(cfg.handSize);if(cfg.drawPerTurn!=null)$('drawMode').value=String(cfg.drawPerTurn);if(cfg.pinkAvatar!=null)$('pinkAvatar').value=String(cfg.pinkAvatar);render()},
+ getSettings:()=>({handSize:Number($('startingHand').value),drawPerTurn:Number($('drawMode').value),pinkAvatar:$('pinkAvatar').value,treasure:$('treasureMode').value==='on'}),
+ applySettings:cfg=>{if(cfg.handSize!=null)$('startingHand').value=String(cfg.handSize);if(cfg.drawPerTurn!=null)$('drawMode').value=String(cfg.drawPerTurn);if(cfg.treasure!=null)$('treasureMode').value=cfg.treasure?'on':'off';if(cfg.pinkAvatar!=null)$('pinkAvatar').value=String(cfg.pinkAvatar);render()},
  clearSelection:clearMode,render
 };
 window.addEventListener('naivete:registration',()=>render());

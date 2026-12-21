@@ -1,3 +1,4 @@
+import {makeArtifacts,artifactAt,artifactInfo,collected,ARTIFACT_GOAL} from './artifacts.js';
 // NAÏVETÉ v2.7.6: DOM-independent connection and match rules.
 export const AVATARS=[[0,-1],[0,1]], DECK=[0,0];
 // Unbounded integer coordinates: the initial occupied board is exactly 1 column × 3 rows.
@@ -56,7 +57,7 @@ export function avatarPlacementAllowed(p,card,x,y,flip=defaultFlip(p,card)){
 export const behindAvatar=(x,y)=> (x===0&&y===-2)||(x===0&&y===2);
 export function handWins(a,b){if(a===b)return true;return (a==='rock'&&b==='scissors')||(a==='scissors'&&b==='paper')||(a==='paper'&&(b==='rock'||b==='glove'))||(a==='glove'&&(b==='rock'||b==='scissors'));}
 export function makeDeck(random=Math.random){const cards=[];for(const [name,count,type,ports] of SPECS)for(let i=0;i<count;i++)cards.push({id:`${name.toLowerCase().replaceAll(' ','-')}-${i}`,name,type,ports:[...ports]});for(let i=cards.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}return cards;}
-export function createGame({handSize=5,drawPerTurn=1,random=Math.random}={}){const state={board:{},deck:makeDeck(random),hands:[[],[]],score:[0,0],turn:0,round:1,over:false,connected:[false,false],events:[],settings:{handSize,drawPerTurn},moves:0,discard:[],reshuffles:0,discardsThisTurn:0};draw(state,0,handSize);draw(state,1,handSize);note(state,`Opening deal: ${handSize} cards per player.`);const first=draw(state,0,drawPerTurn);note(state,`Player 1 starts and draws ${first} card(s).`);return state;}
+export function createGame({handSize=5,drawPerTurn=1,random=Math.random,artifactHunt=false}={}){const state={board:{},deck:makeDeck(random),hands:[[],[]],score:[0,0],turn:0,round:1,over:false,connected:[false,false],events:[],settings:{handSize,drawPerTurn},moves:0,discard:[],reshuffles:0,discardsThisTurn:0};draw(state,0,handSize);draw(state,1,handSize);note(state,`Opening deal: ${handSize} cards per player.`);const first=draw(state,0,drawPerTurn);note(state,`Player 1 starts and draws ${first} card(s).`);if(artifactHunt){state.artifacts=makeArtifacts(random);note(state,"Treasure hunt! Reach three artifacts or score two Prizes to win.")}return state;}
 export function note(s,message){s.events.unshift(message);s.events=s.events.slice(0,70);}
 // Recycle only discarded cards; active board and hand cards remain untouched.
 // Strip owner/rotation metadata from recycled cards so the next owner receives
@@ -220,6 +221,7 @@ export function play(s,index,x,y,flip=defaultFlip(s.turn,s.hands[s.turn][index])
  note(s,`P${p+1}: ${card.name} — ${action}.`);
  discardBrokenLinks(s);
  updateLinks(s,p);
+ claimArtifact(s,p,x,y);
  return true;
 }
 export function endTurn(s){if(s.over)return false;s.turn=1-s.turn;s.discardsThisTurn=0;const p=s.turn;const standard=draw(s,p,s.settings.drawPerTurn);s.connected=[reachable(s,0).deck,reachable(s,1).deck];const bonus=s.connected[p]?draw(s,p,1):0;note(s,`P${p+1}'s turn. Drew ${standard} standard${bonus?` + ${bonus} deck bonus`:''} card(s).`);return true;}
@@ -309,7 +311,16 @@ export function injectCard(s,index,option,flip=defaultFlip(s.turn,s.hands[s.turn
  note(s,`P${p+1} injected ${card.name}; ${hand.name} advanced one tile${target?' and challenged the occupant':''}.`);
  discardBrokenLinks(s);
  updateLinks(s,p);
+ claimArtifact(s,p,valid.toX,valid.toY);
  return true;
+}
+// Claim only following a successful legal move and a surviving connected card.
+function claimArtifact(s,p,x,y){
+ const a=artifactAt(s,x,y);
+ if(!a||s.over||s.board[coord(x,y)]?.owner!==p||!reachable(s,p).visited.has(coord(x,y)))return;
+ a.owner=p;const n=collected(s,p).length;
+ note(s,`P${p+1} collected ${artifactInfo(a.id).name}! (${n}/${ARTIFACT_GOAL} artifacts)`);
+ if(n>=ARTIFACT_GOAL){s.over=true;note(s,`PLAYER ${p+1} WINS THE TREASURE HUNT!`)}
 }
 function resolvePrize(s,p){
  s.score[p]++;note(s,`P${p+1} captured a Prize with a terminal RPS! (${s.score[p]}/2)`);

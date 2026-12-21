@@ -1,3 +1,5 @@
+import {ARTIFACTS} from './artifacts.js';
+import {trophyCounts} from './profile.js';
 import {endTurn,discardCard} from './engine.js';
 import {chooseMove,applyMove} from './ai.js';
 import {validateSave,normalizeConfig,defaultConfig} from './saves.js';
@@ -49,10 +51,10 @@ function syncProgress(){
  try{
   if(!profileStore)throw Error('Profile unavailable.');
   const reward=profileStore.complete(profileMatch,state,config);
-  if(reward){const before=summarize(profile);refreshProfile();const unlocked=newlyUnlocked(before,summarize(profile));matchFeedback=`+${reward.xp} XP${reward.levelUp?' · LEVEL '+reward.level+'!':''}${unlocked.length?' · '+unlocked.length+' new rewards!':''}`}
+  if(reward){const before=summarize(profile);refreshProfile();const unlocked=newlyUnlocked(before,summarize(profile));matchFeedback=`+${reward.xp} XP${reward.artifacts?' · '+reward.artifacts+' trophies!':''}${reward.levelUp?' · LEVEL '+reward.level+'!':''}${unlocked.length?' · '+unlocked.length+' new rewards!':''}`}
   else if(!matchFeedback&&refreshProfile()){
    const record=profile.matches[profileMatch.id];
-   if(record?.result)matchFeedback=`+${matchReward(record.result.prizes,record.result.won)} XP · already credited`;
+   if(record?.result)matchFeedback=`+${matchReward(record.result.prizes,record.result.won,record.result.artifacts?.length||0)} XP · already credited`;
   }
   el.textContent=matchFeedback||profileError||'No XP credited';el.hidden=false;
  }catch(e){profileFailure(e);el.textContent='XP pending · profile storage unavailable';el.hidden=false}
@@ -94,14 +96,14 @@ function renderProfile(root){
  const xp=document.createElement('div');xp.className='profile-xp-label';xp.textContent=`${st.xp} total XP · ${st.levelXP} / 100 XP to next level`;
  const bar=document.createElement('progress');bar.max=100;bar.value=st.levelXP;bar.setAttribute('aria-label','XP to next level');details.append(name,xp,bar);hero.append(badge,details);
  const stats=document.createElement('div');stats.className='profile-stats';
- for(const [label,value] of [['Matches',st.matches],['Wins',st.wins],['Losses',st.losses],['Prizes',st.prizes],['PvP',st.pvp],['PvC',st.pvc]]){
+ for(const [label,value] of [['Matches',st.matches],['Wins',st.wins],['Losses',st.losses],['Prizes',st.prizes],['Trophies',Object.values(trophyCounts(profile)).reduce((a,b)=>a+b,0)],['PvP',st.pvp],['PvC',st.pvc]]){
   const stat=document.createElement('div');stat.className='profile-stat';const n=document.createElement('b');n.textContent=String(value);const caption=document.createElement('span');caption.textContent=label;stat.append(n,caption);stats.append(stat)
  }
  const editor=document.createElement('div');editor.className='profile-edit';const label=document.createElement('label');label.textContent='Display name';const input=document.createElement('input');input.value=profile?.name||'';input.maxLength=24;label.append(input);
  const rename=button('Save name',()=>{try{profile=profileStore.rename(input.value);updateProfileHUD();showPage();notice('Profile name saved.')}catch(e){profileFailure(e)}});rename.disabled=!profile||!!profileError;editor.append(label,rename);
  root.append(hero,stats,editor,button('★ My collection',()=>openMenu('collection')),button('Game settings',()=>openMenu('settings')),button('New match / profile side',()=>openMenu('new')));
  const side=(profile?.preferences.config.human??0)===0?'Cyan':'Pink';
- root.append(line('Default profile side: '+side+'. Choose either side when starting a new match. XP: +25 completed match, +25 per Prize, +50 win. Every 100 XP increases your level. Computer vs Computer and imported/legacy matches award no XP. Profile progress stays in this browser.'));
+ root.append(line('Default profile side: '+side+'. Choose either side when starting a new match. XP: +25 completed match, +25 per Prize, +15 per artifact, +50 win. Every 100 XP increases your level. Computer vs Computer and imported/legacy matches award no XP. Profile progress stays in this browser.'));
  if(profileError)root.append(line(profileError));
 }
 function renderCollection(root){
@@ -132,6 +134,11 @@ function renderCollection(root){
   }
   root.append(head,grid)
  }
+ const counts=trophyCounts(profile);
+ const trophyTitle=document.createElement('h3');trophyTitle.className='collection-subtitle';trophyTitle.textContent='Treasure cabinet';
+ const cabinet=document.createElement('div');cabinet.className='collection-grid';
+ for(const a of ARTIFACTS){const box=document.createElement('div');box.className='collection-card'+(counts[a.id]?'':' locked');const icon=document.createElement('div');icon.className='collection-badge';icon.textContent=a.icon;const name=document.createElement('strong');name.textContent=a.name;const count=document.createElement('small');count.textContent=counts[a.id]?'Collected × '+counts[a.id]:'Not found yet';box.append(icon,name,count);cabinet.append(box)}
+ root.append(trophyTitle,line('Finish a local match to save your captured artifacts as trophies. Each match credits once.'),cabinet);
  section('Avatar looks',items.avatars,'avatar');section('Card backs',items.backs,'back');section('Achievement badges',items.badges,'badge');
  root.append(button('Back to profile',()=>openMenu('profile')));
  if(profileError)root.append(line(profileError));
@@ -141,10 +148,10 @@ if(menuPage==='restart'){
  root.append(line('Restart this match with the same player/AI configuration, difficulty, draw settings and Avatar selection. Board, hands, scores and discard pile will reset. Named save slots are kept.'));
  root.append(button('Confirm restart match',()=>{
   if(!confirm('Restart this match? Unsaved current progress will be replaced. Named saves will remain available.'))return;
-  createMatch(config,api.getSettings());notice('Match restarted.');
+  createMatch(config,{...api.getSettings(),treasure:!!api.getState().artifacts?.length});notice('Match restarted.');
  }));return;
 }
-if(menuPage==='new'){const pref=profile?.preferences||{config,ui:api.getSettings()};let m=pref.config.mode,d=pref.config.difficulty,h=String(pref.config.human),speed=String(pref.config.speed);root.append(field('Match mode',[['pvp','Player vs Player'],['pvc','Player vs Computer'],['cvc','Computer vs Computer']],m,v=>m=v),field('Computer difficulty',[['easy','Easy'],['normal','Normal'],['hard','Hard']],d,v=>d=v),field('Your profile side (PvP / PvC)',[['0','Player 1 · Cyan'],['1','Player 2 · Pink']],h,v=>h=v),field('Computer move delay',[['250','Fast'],['750','Normal'],['1400','Slow']],speed,v=>speed=v));root.append(button('Start new match',()=>{if(!confirm('Start a new match? Current progress will be replaced (saved slots remain).'))return;const next=normalizeConfig({...pref.config,mode:m,difficulty:d,human:Number(h),speed:Number(speed)});updatePreferences({config:next});createMatch(next,profile?.preferences.ui||api.getSettings())}));return}
+if(menuPage==='new'){const pref=profile?.preferences||{config,ui:api.getSettings()};let m=pref.config.mode,d=pref.config.difficulty,h=String(pref.config.human),speed=String(pref.config.speed),treasure=pref.ui.treasure!==false;root.append(field('Victory goals',[['hunt','Treasure hunt · 3 artifacts or 2 Prizes'],['classic','Classic · 2 Prizes']],treasure?'hunt':'classic',v=>treasure=v==='hunt'),field('Match mode',[['pvp','Player vs Player'],['pvc','Player vs Computer'],['cvc','Computer vs Computer']],m,v=>m=v),field('Computer difficulty',[['easy','Easy'],['normal','Normal'],['hard','Hard']],d,v=>d=v),field('Your profile side (PvP / PvC)',[['0','Player 1 · Cyan'],['1','Player 2 · Pink']],h,v=>h=v),field('Computer move delay',[['250','Fast'],['750','Normal'],['1400','Slow']],speed,v=>speed=v));root.append(button('Start new match',()=>{if(!confirm('Start a new match? Current progress will be replaced (saved slots remain).'))return;const next=normalizeConfig({...pref.config,mode:m,difficulty:d,human:Number(h),speed:Number(speed)});updatePreferences({config:next,ui:{treasure}});createMatch(next,{...(profile?.preferences.ui||api.getSettings()),treasure})}));return}
 if(menuPage==='settings'){
  const prefs=profile?.preferences||{config,ui:api.getSettings()};
  root.append(button('Back to profile',()=>openMenu('profile')));
@@ -158,15 +165,20 @@ if(menuPage==='settings'){
   root.append(
    field('Background pieces',[['on','Animated'],['off','Still']],ambient.motion?'on':'off',v=>update({motion:v==='on'})),
    field('Neighborhood characters',[['on','Animated'],['off','Hidden']],ambient.characters?'on':'off',v=>update({characters:v==='on'})),
+   field('Neighborhood time',[['cycle','Day & night cycle'],['day','Always day'],['night','Always night']],ambient.timeMode,v=>update({timeMode:v})),
+   field('Season & weather',[['cycle','Automatic seasons'],['spring','Spring'],['summer','Summer'],['autumn','Autumn'],['winter','Winter'],['off','No weather']],ambient.climateMode,v=>update({climateMode:v})),
+   field('Playful music',[['off','Muted'],['on','Enabled']],ambient.music?'on':'off',v=>update({music:v==='on'},v==='on')),
+   field('Music volume',[['0','0%'],['25','25%'],['50','50%'],['75','75%'],['100','100%']],String(ambient.musicVolume),v=>update({musicVolume:Number(v)})),
    field('Playground sound',[['off','Muted'],['on','Enabled']],ambient.sound?'on':'off',v=>update({sound:v==='on'},v==='on')),
    field('Ambience volume',[['0','0%'],['20','20%'],['35','35%'],['50','50%'],['75','75%'],['100','100%']],String(ambient.volume),v=>update({volume:Number(v)})),
-   line('Background motion respects system reduced-motion. Sound is simulated, starts only after a sound control tap, and pauses in menus. Background preferences are saved separately in this browser.')
+   line('The neighborhood day and night cycle changes every four active minutes; it does not affect the match. Reduced motion keeps automatic lighting in daytime. Sound is simulated, starts only after a sound control tap, and pauses in menus. Weather changes every 45 active seconds; seasons change every 135 seconds. Music is an original little bell tune, independently adjustable. Background preferences are saved separately in this browser.')
   );
  }
  root.append(field('Autosave',[['yes','Enabled'],['no','Disabled']],prefs.config.autosave?'yes':'no',v=>{persistConfig({autosave:v==='yes'});autosave()}),
  field('AI difficulty',[['easy','Easy'],['normal','Normal'],['hard','Hard']],prefs.config.difficulty,v=>{persistConfig({difficulty:v});autosave()}),
  field('Computer move speed',[['250','Fast'],['750','Normal'],['1400','Slow']],String(prefs.config.speed),v=>{persistConfig({speed:Number(v)});autosave()}),
  field('Pink avatar',[['1','Avatar 1'],['2','Avatar 2']],prefs.ui.pinkAvatar,v=>applyPreferenceUI({pinkAvatar:v})),
+ field('Treasure hunt (next new game)',[['on','On · 3 artifacts or 2 Prizes'],['off','Classic · 2 Prizes']],prefs.ui.treasure!==false?'on':'off',v=>applyPreferenceUI({treasure:v==='on'})),
  field('Starting hand (next new game)',[['3','3'],['5','5'],['7','7']],String(prefs.ui.handSize),v=>applyPreferenceUI({handSize:Number(v)})),
  field('Draw per turn (next new game)',[['0','0'],['1','1'],['2','2']],String(prefs.ui.drawPerTurn),v=>applyPreferenceUI({drawPerTurn:Number(v)})));
  root.append(line('Settings are saved to your player profile even when match autosave is off. These are your profile defaults. Loading an older match retains its own settings; changes here also update the applicable active-match options.'));return

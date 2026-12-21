@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./neighborhood-ambience.css">
   <link rel="stylesheet" href="./registration.css">
   <script defer src="./registration.js"></script>
-  <title>NAÏVETÉ: Base Instincts — Neighborhood Crew v2.8.2</title>
+  <title>NAÏVETÉ: Base Instincts — Seasons & Treasure Hunt v2.9.0</title>
 </head>
 <body>
 <div id="gameShell" class="game-shell">
@@ -24,7 +24,7 @@
   <section class="match-strip" aria-label="Match status">
     <div class="player-hud cyan-player" id="player0">
       <div class="portrait"><img id="cyanPortrait" src="./assets/cyan/avatar.webp" alt="Cyan Avatar"></div>
-      <div class="player-details"><div class="player-name">CYAN <span class="player-index">P1</span></div><div class="prize-tokens" id="prizes0" aria-label="Cyan prizes"></div><span class="player-hand" id="handCount0">6 cards</span></div>
+      <div class="player-details"><div class="player-name">CYAN <span class="player-index">P1</span></div><div class="prize-tokens" id="prizes0" aria-label="Cyan prizes"></div><span class="player-hand" id="handCount0">6 cards</span><span class="treasure-score" id="treasure0" hidden></span></div>
       <b id="score0" class="score">0 <small>/ 2</small></b>
     </div>
     <div class="match-center">
@@ -38,7 +38,7 @@
     </div>
     <div class="player-hud pink-player" id="player1">
       <div class="portrait"><img id="pinkPortrait" src="./assets/pink/avatar1.webp" alt="Pink Avatar"></div>
-      <div class="player-details"><div class="player-name">PINK <span class="player-index">P2</span></div><div class="prize-tokens" id="prizes1" aria-label="Pink prizes"></div><span class="player-hand" id="handCount1">5 cards</span></div>
+      <div class="player-details"><div class="player-name">PINK <span class="player-index">P2</span></div><div class="prize-tokens" id="prizes1" aria-label="Pink prizes"></div><span class="player-hand" id="handCount1">5 cards</span><span class="treasure-score" id="treasure1" hidden></span></div>
       <b id="score1" class="score">0 <small>/ 2</small></b>
     </div>
   </section>
@@ -62,7 +62,7 @@
         <div class="status-rail" id="message" aria-live="polite">Pick a card! Tap a glowing spot to play it.</div>
         <div class="toolbar utility-tools" aria-label="Match tools">
           <div id="registrationMount"></div>
-          <button id="ambienceBtn" type="button" class="tool" aria-pressed="false" aria-label="Sound off" title="Toggle playground ambience"><span class="ambience-icon" aria-hidden="true">🔇</span><span class="ambience-label">Sound off</span></button>
+          <span id="climateLabel" class="climate-label" hidden></span><button id="ambienceBtn" type="button" class="tool" aria-pressed="false" aria-label="Sound off" title="Toggle playground ambience"><span class="ambience-icon" aria-hidden="true">🔇</span><span class="ambience-label">Sound off</span></button>
           <button id="toggleStats" class="tool" aria-label="Match info" aria-haspopup="dialog" title="Match info"><span>ⓘ</span><span class="utility-label"> Info</span></button>
           <button id="toggleLog" class="tool" aria-label="Activity log" aria-haspopup="dialog" title="Activity log"><span>≡</span><span class="utility-label"> Log</span></button>
         </div>
@@ -117,6 +117,7 @@
   <div class="dialog-body">
     <p id="drawStatus" class="info-summary">Opening deal: 5 cards each</p>
     <h3>Next match options</h3>
+    <label class="setting">Treasure hunt <select id="treasureMode"><option value="on">On</option><option value="off">Classic</option></select></label>
     <label class="setting">Starting hand <select id="startingHand"><option value="3">3 cards</option><option value="5" selected>5 cards</option><option value="7">7 cards</option></select></label>
     <label class="setting">Standard draw <select id="drawMode"><option value="1" selected>1 / turn</option><option value="2">2 / turn</option><option value="0">None</option></select></label>
     <p class="note">Standard rules: five cards per player and one draw. Changes apply to a new match.</p>
@@ -142,6 +143,7 @@
       <h3>How to win: earn two stars!</h3>
       <div class="play-steps"><div><b>1</b><strong>Pick a card</strong><span>Choose a card from your hand.</span></div><div><b>2</b><strong>Tap gold</strong><span>Only glowing gold spaces fit your card. The other colored paving is scenery. Turn your card if you need to.</span></div><div><b>3</b><strong>Reach the other player</strong><span>Build a trail of arms and finish with a matching hand on their Avatar.</span></div><div><b>4</b><strong>End turn</strong><span>Pass to the next player when you're done.</span></div></div>
       <p>Place a qualifying sideways Rock, Paper, Scissors or Boxing Glove directly on the other Avatar to get a star. The first to two stars (Prizes) wins.</p>
+      <p><strong>Treasure hunt:</strong> Build a legal card or advance a legal injected Hand onto a marked tile to collect its artifact. Three artifacts win; two Prizes still win. Captured artifacts stay claimed across rounds. Complete a local profile match to keep your trophies.</p>
       <p>Both players start with five cards; Cyan draws one and starts. Draw one at the beginning of each turn. Play any number of legal cards, discard up to one voluntarily, or end your turn. The round winner retains their cards, starts the next round and draws one under standard settings.</p>
       <p>When a draw is needed and the deck is empty, shuffle the discard pile back in. Hands and active field cards stay where they are.</p>
     </section>
@@ -160,7 +162,7 @@
       <h3>Inject and build sequences</h3>
       <p>Inject a correctly oriented Limb between a connected Limb and its terminal Hand. Advance the Hand one cell without rotating it, observing occupancy and trumping rules. Injection cannot score by shifting onto an Avatar.</p>
       <p>Sequence mode queues two to eight cards, previews numbered legal routes and commits a selected route atomically. A scoring placement must be the final queued step.</p>
-      <p>Background characters, their shared activities, game pieces, dice and card draws are miniature scenery only; they never affect your match. Use the speaker button or Profile → Game settings to set background sound, pieces and character animations separately. The Guide shows true engine connectors in green. Red dots are visual tuning marks only. The field fits automatically, including previews and the floating dock. Tap Fit for the largest safe size, or use minus and plus to adjust within the window. Use the hand arrows for larger hands.</p>
+      <p>Background characters, their shared activities, game pieces, dice, miniature card draws and lighting are scenery only; they never affect your match. Use the speaker button or Profile → Game settings to set background sound, pieces, character animations and neighborhood time separately. The Guide shows true engine connectors in green. Red dots are visual tuning marks only. The field fits automatically, including previews and the floating dock. Tap Fit for the largest safe size, or use minus and plus to adjust within the window. Use the hand arrows for larger hands.</p>
     </section>
     <a href="./rulebook.html" target="_blank" rel="noopener" class="full-rulebook-link">Read the complete official digital rulebook ↗</a>
   </div>

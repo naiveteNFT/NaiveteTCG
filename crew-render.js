@@ -56,17 +56,17 @@ function paintProp(c,p,x,y,s,toX,toY){
  }
  c.restore();
 }
-export function drawCrew(c,cast,w,h,atlases){
- if(!w||!h||!atlases)return;
+export function drawCrew(c,cast,w,h,atlases,opacity=1){
+ if(!w||!h||!atlases||opacity<=0)return;
  const scene=crewSnapshot(cast),s=Math.min(w/ART_WIDTH,h/ART_HEIGHT);
  const toX=x=>x/ART_WIDTH*w,toY=y=>y/ART_HEIGHT*h;
- for(const p of scene.props)if(p.alpha>0&&p.requires.every(id=>atlasReady(atlases[id])))paintProp(c,p,toX(p.x),toY(p.y),s,toX,toY);
+ for(const p of scene.props)if(p.alpha>0&&p.requires.every(id=>atlasReady(atlases[id])))paintProp(c,{...p,alpha:p.alpha*opacity},toX(p.x),toY(p.y),s,toX,toY);
  for(const a of scene.actors.sort((a,b)=>a.y-b.y)){
   const image=atlases[a.atlas];if(a.alpha<=0||!atlasReady(image))continue;
   const rect=crewFrameRect(a.atlas,a.row,a.frame);
   const height=clamp(s*(a.group?110:100),19,85),width=height*rect[2]/rect[3];
   const x=toX(a.x),y=toY(a.y);
-  c.save();c.globalAlpha=a.alpha;
+  c.save();c.globalAlpha=a.alpha*opacity;
   oval(c,x,y,height*(a.group?.55:.28),height*.06,'#233e5035');
   c.translate(x,y-a.hop*s);c.scale(a.direction,1);
   c.drawImage(image,...rect,-width/2,-height,width,height);

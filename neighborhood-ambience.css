@@ -17,4 +17,4 @@
  .arena-top .utility-tools{gap:2px}
  .arena-top .utility-tools .tool{min-width:24px;padding-left:3px;padding-right:3px}
 }
-@media(prefers-reduced-motion:reduce){.neighborhood-scene{display:none!important}}
+/* Reduced motion is enforced in the controller. Explicit fixed night may remain visible as a static tint. */

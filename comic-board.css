@@ -167,3 +167,15 @@ body[data-active-pack="pink"] .hand-panel .mode-chip{color:#ffabd6;border-color:
 }
 /* Empty-hand instructions remain legible when the underlying artwork is light. */
 .hand-panel .empty-hand{background:#fff4d0e8;color:var(--comic-ink);border:1px solid #263b4c;border-radius:8px;text-shadow:none}
+
+/* Treasure badges never intercept the card placement hit target. */
+.artifact-cell{position:relative;outline:2px dashed #9a6617;outline-offset:-3px}
+.artifact-marker{position:absolute;pointer-events:none;z-index:3;inset:5%;display:grid;place-items:center;font-size:min(42px,calc(var(--tile-w) * .55));filter:drop-shadow(0 2px 1px #592f26);text-shadow:0 0 6px #fff,0 0 4px #fff;border-radius:25%;background:radial-gradient(ellipse,#fff8b7df 8%,#ffd66a66 47%,transparent 75%)}
+.artifact-cell.legal .artifact-marker{background:radial-gradient(ellipse,#fff6a5ed 0%,#ffb82599 50%,transparent 75%)}
+.treasure-score{font-weight:900;font-size:clamp(10px,1.2vw,15px);color:#fff4a4;background:#281c42;border:2px solid #f7ca48;border-radius:9px;padding:3px 5px;white-space:nowrap}
+.treasure-score[hidden]{display:none!important}
+
+.climate-label{font-size:10px;text-transform:capitalize;font-weight:800;color:#252342;background:#fff5bd;border:1px solid #2b2141;border-radius:8px;padding:2px 5px;white-space:nowrap;pointer-events:none}.climate-label[hidden]{display:none!important}
+@media(max-width:650px){.climate-label{position:absolute;top:100%;right:5px;font-size:9px;z-index:1}.treasure-score{font-size:10px;padding:1px 2px}}
+
+.prize-flash{white-space:normal;max-width:90%;text-align:center;overflow-wrap:anywhere}.match-result strong{text-align:center;max-width:95%;overflow-wrap:anywhere}

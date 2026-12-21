@@ -8,13 +8,13 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function shadow(c,x,y,rx,ry){
  c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle='#233e5040';c.fill();
 }
-export function drawCharacters(c,cast,w,h,image){
- if(!w||!h||!atlasReady(image))return;
+export function drawCharacters(c,cast,w,h,image,opacity=1){
+ if(!w||!h||!atlasReady(image)||opacity<=0)return;
  const scale=Math.min(w/ART_WIDTH,h/ART_HEIGHT);
  const height=clamp(scale*100,19,85),width=height*FRAME_WIDTH/FRAME_HEIGHT;
  const toX=x=>x/ART_WIDTH*w,toY=y=>y/ART_HEIGHT*h;
  const chars=castSnapshot(cast).characters.sort((a,b)=>a.y-b.y);
- c.save();
+ c.save();c.globalAlpha=opacity;
  for(const p of chars){
   const x=toX(p.x),y=toY(p.y);
   // Ground shadows stay put for a jump; pose artwork shares a common baseline.

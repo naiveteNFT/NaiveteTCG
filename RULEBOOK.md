@@ -1,17 +1,17 @@
 # NAÏVETÉ: BASE INSTINCTS
-## Official Game Rulebook — Version 2.2, Digital Play & Collect Edition
+## Official Game Rulebook — Version 2.3, Digital Seasons & Treasure Hunt Edition
 
 *A vibrant expression of digital imperfection.*
 
 **Imperfection is our protocol.**
 
-This edition reconciles the supplied Official Game Rulebook v2.0 with the Card Connection Map (Pink/P2 default orientation) and the v2.7.6 browser game. The digital arena validates printed connector sides and heights. The design of the original cards and standard match is retained.
+This edition reconciles the supplied Official Game Rulebook v2.0 with the Card Connection Map (Pink/P2 default orientation) and the v2.9.0 browser game. The digital arena validates printed connector sides and heights. The design of the original cards and standard match is retained.
 
 ## 1. Game overview
 
 Naïveté: Base Instincts is a two-player tactical card game of spatial strategy, connection building and competitive disruption. Players extend their Avatars' limbs across a shared playing field, construct qualified pathways toward the communal Game Deck or opposing Avatar, and use Rock-Paper-Scissors and the Tire Break mechanic to contest positions.
 
-**Objective:** Connect a continuous allied limb pathway to a qualifying horizontal Hand that overlaps the opposing Avatar. Capture a Prize. The first player to capture two Prizes wins.
+**Objective:** Connect a continuous allied limb pathway to a qualifying horizontal Hand that overlaps the opposing Avatar. Capture a Prize. The first player to capture two Prizes wins. In the optional digital Treasure Hunt mode (default for new matches), the first player to capture three artifacts also wins.
 
 | Specification | Standard game |
 |---|---|
@@ -21,7 +21,7 @@ Naïveté: Base Instincts is a two-player tactical card game of spatial strategy
 | Avatars | 2 |
 | Prize cards / markers | 4 (2 per player) |
 | Starting grid | 1 × 3 |
-| Victory | First to 2 Prizes (best of three rounds) |
+| Victory | First to 2 Prizes (best of three rounds); Treasure Hunt adds first to 3 artifacts |
 
 In the browser, the two Avatars and four Prize markers are represented by fixed Avatar tiles and captured-Prize icons/counters. They never enter the 48-card draw deck.
 
@@ -231,7 +231,16 @@ The scoring card never permanently overwrites the opponent Avatar. The field res
 
 The standard match is best of three: first to capture two Prizes wins. The final score can be 2–0 or 2–1.
 
-Tabletop variants may be agreed before play, including a single-round victory (one Prize) or another agreed Prize limit using sufficient markers. The current browser implementation supports the standard two-Prize match; those alternative victory conditions are tabletop variants, not selectable digital modes.
+Tabletop variants may be agreed before play, including a single-round victory (one Prize) or another agreed Prize limit using sufficient markers. The browser still supports the standard two-Prize match as Classic mode. Other agreed Prize limits are tabletop-only.
+
+### 13.1 Digital Treasure Hunt (optional, on by default)
+
+- Each new Hunt match places six distinct random artifacts on empty grid tiles, with three mirrored pairs on the two Avatar rows, two or three columns from the central column. Artifact types and eligible locations are randomly selected; none replaces an Avatar, the Game Deck, or a reserved Prize space.
+- An artifact marker does **not** occupy a tile, change connectors or make it legal. Select a card, then build a qualified route from your Avatar until a legal placement reaches the marked tile. A legal limb injection that advances a connected Hand onto a marked tile also claims it. Preview, inspecting, tapping a nonlegal marker or moving scenery never claims an artifact.
+- Each artifact is claimed once and adds one artifact point to the player's independent treasure counter. It cannot be stolen back by an opposing takeover. The markers disappear when claimed; claimed and unclaimed positions remain across Prize round resets, saves and reloads.
+- The first player to collect **three artifacts** wins immediately; capturing **two Prizes** still wins immediately. The counters are separate, not additive. A winning artifact move ends the match and retains the final field; Prize victories retain the usual field reset. Batch routes must end at a winning move, with no queued cards after it.
+- In eligible local PvP/PvC matches, your selected profile side's collected artifact types become permanent trophy counts after the match completes, win or lose. Each artifact adds 15 XP; existing match/Prize/win XP is unchanged. A match receipt permits credit once, including saved replays. Imported, spectator and legacy unregistered matches are practice without rewards. Profile records are browser-local.
+- Choose **Menu → New match → Victory goals → Classic** to play without artifacts. Existing saved matches without a hunt retain Classic rules. Computer players evaluate legal treasure captures as well as Prize routes.
 
 ## 14. Digital arena controls
 
@@ -241,6 +250,7 @@ Tabletop variants may be agreed before play, including a single-round victory (o
 | Rotate (R) | Rotate selected card, or last queued card, 180° |
 | Gold tile / lightning | Legal placement or takeover |
 | Star on enemy Avatar | Qualifying Prize overlap |
+| Treasure icon | Artifact target (collect only on a legal move) |
 | Discard | Voluntarily discard one selected card per turn |
 | Inject | Select a Limb and choose a qualifying terminal Hand target |
 | Sequence | Queue, preview, choose and commit a multi-card route |
@@ -252,7 +262,7 @@ Tabletop variants may be agreed before play, including a single-round victory (o
 | Info / Log / Rules | Match settings, activity and rule reference |
 | Menu | New match, restart, save, load, settings and quit |
 
-In v2.8.2 Neighborhood Crew, the board stays centered and automatically fits the available game window. The transparent hand dock shares the playing mat without covering placement targets. Colored paving, illustrated paths, animated neighborhood characters and their shared activities, pawns, dice and miniature card draws are decorative; they never change gameplay. Only gold targets indicate valid placement. Use the speaker button or Profile → Game settings for optional simulated playground sound, pawn movement and character animation. The hand is paginated; longer documentation and saved-slot lists use contained dialogs. Game rules are unchanged from v2.7.6.
+In v2.9.0 Seasons & Treasure Hunt, the board stays centered and automatically fits the available game window. The transparent hand dock shares the playing mat without covering placement targets. Colored paving, illustrated paths, animated neighborhood characters and their shared activities, pawns, dice, day/night lighting and miniature card draws are decorative; they never change gameplay. Only gold targets indicate valid placement. Use the speaker button or Profile → Game settings for optional simulated sound, pawn movement, character animation, and automatic or fixed daytime/nighttime lighting, automatic or fixed seasons, weather and optional original music. All environmental effects pause with menus and hidden tabs; reduced-motion preferences disable moving weather. The hand is paginated; longer documentation and saved-slot lists use contained dialogs. Card connection and Prize rules remain unchanged; optional artifact scoring is described in §13.1.
 
 Local PvP, Player vs Computer and Computer vs Computer modes are available. Local named saves, JSON export/import and autosave preserve the match on the same browser origin. The game does not require online accounts or multiplayer networking.
 
@@ -261,11 +271,10 @@ Local PvP, Player vs Computer and Computer vs Computer modes are available. Loca
 The v2.7.6 player profile stores your display name, preferences, statistics,
 and XP on the same browser origin. Choose Cyan or Pink as your profile side
 when starting a human match. A completed eligible match gives 25 XP, plus
-25 XP per Prize captured by that side, plus 50 XP for winning. Every 100 XP
+25 XP per Prize captured by that side, 15 XP per artifact captured, plus 50 XP for winning. Every 100 XP
 increases the profile level by one. Computer-only, imported and legacy
 matches give no XP; locally saved replays can receive credit only once per
-match ID. Progression does not alter card legality, round structure, Prize
-requirements or gameplay. This is an optional digital feature, not a tabletop
+match ID. Progression does not alter card legality, round structure or Prize requirements. This is an optional digital feature, not a tabletop
 rule or online ranking.
 
 ## 15. Quick reference
@@ -281,7 +290,7 @@ rule or online ranking.
 - Recycle the discard pile when a draw requires it; clean disconnected pipelines immediately.
 - Overlap the opposing Avatar with a qualifying horizontal terminal Hand to earn a Prize.
 - Clear playable field cards after every Prize, retain unplayed hands, and let the round winner start the next round.
-- Capture two Prizes to win the standard match.
+- Capture two Prizes to win, or three artifacts in Treasure Hunt mode.
 
 ---
 

@@ -1,4 +1,4 @@
-# NAÏVETÉ v2.8.2 Neighborhood Crew — GitHub Pages upload
+# NAÏVETÉ v2.9.0 Seasons & Treasure Hunt — GitHub Pages upload
 
 This directory contains the complete prebuilt static game. No dependency
 installation or build step is needed to publish it.
@@ -12,8 +12,9 @@ installation or build step is needed to publish it.
    Check that the board stays inside the game window as it expands and the
    transparent hand dock does not cover placement targets. Confirm the
    illustrated neighborhood board background, pastel inactive paving and gold active grid cells.
-   Watch all four rotating crew scenes over about one minute, plus the original cyclist, skateboarder, ball player and bench visitor, and miniature scenery roll and draw; tap the speaker to enable
-   sound. Profile → Game settings controls pawn motion, character animations and volume separately.
+   Watch the four-minute simulated day/night cycle. Profile → Game settings → Neighborhood time lets you preview Always day or Always night immediately. Confirm the new evening routines and lighting, and enable the speaker to hear the different soundscapes. Pawn motion, character animations and sound remain independently optional.
+   In Profile → Game settings select Winter (snow), Spring, or automatic seasons, and enable Playful music with its separate volume.
+   Start a new Treasure Hunt match and verify six markers, legal captures, three-artifact victory and the profile Treasure cabinet; repeat with Classic mode to verify the two-Prize route. Existing browser saves remain Classic unless already a Hunt match.
 
 If you use a GitHub Actions build instead, use the separate source archive
 and its README. All URLs in this static build are relative to the site root.
